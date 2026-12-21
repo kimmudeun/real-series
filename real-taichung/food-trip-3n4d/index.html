@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>타이중 3박 4일 먹방 코스</title>
-<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고 장소를 누르면 지도가 그 구간으로 이동하며, 시간표에는 맛집과 명소의 사진, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 상단에 타이중 실시간 날씨와 대만·한국 시계가 있고 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
+<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고 장소를 누르면 지도가 그 구간으로 이동하며, 시간표에는 맛집과 명소의 사진, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 상단에 타이중 실시간 날씨와 대만·한국 시계가 있고 가격을 합산하는 쇼핑 리스트와 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -123,6 +123,32 @@ figcaption a{color:inherit}
 .pinicon span{display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35)}
 .pinicon i{transform:rotate(45deg);font:700 13px "Noto Sans KR",sans-serif;color:#fff;font-style:normal}
 
+.shop{border-bottom:8px solid var(--card)}
+.shop h2{font-size:clamp(28px,7vw,40px)}
+.shop .lead{margin:8px 0 0;color:var(--soft)}
+.cart{position:sticky;top:61px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;margin:16px 0 12px;background:var(--red);color:#fff;border-radius:16px;padding:10px 12px 10px 16px}
+.cart .lab{display:block;font-size:13px;color:#ffd9d3}
+.cart b{font-size:20px;font-variant-numeric:tabular-nums}
+.cart button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr);gap:6px 16px;background:var(--card);border-radius:14px;padding:14px 16px}
+.item.in{box-shadow:inset 0 0 0 2px var(--red)}
+.item h3{margin:0;font-size:17px;line-height:1.35}
+.item h3 small{font-weight:400;color:var(--soft);font-size:14px;margin-left:4px}
+.item p{margin:2px 0 0;font-size:15px}
+.item .where{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.item .where a{color:var(--spot);font-weight:700;text-decoration:none;white-space:nowrap}
+.item .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.item .pr b{font-size:18px;color:var(--price);white-space:nowrap}
+.item .pr small{font-size:13px;color:var(--soft)}
+.qty{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.qty button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px/1 "Noto Sans KR",sans-serif;cursor:pointer}
+.qty button:disabled{opacity:.4;cursor:default}
+.qty output{min-width:2.5em;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.qty .sub{margin-right:auto;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.shop .note{margin:14px 0 0;font-size:13px;color:var(--soft)}
+@media(min-width:620px){.item{grid-template-columns:minmax(0,1fr) auto}.item .pr{display:block;text-align:right}.item .pr b{display:block}}
+
 /* bucket */
 .bucket{background:var(--deep);color:#fff}
 .bucket h2{font-size:clamp(28px,7vw,40px)}
@@ -191,6 +217,16 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
 <nav aria-label="날짜 이동"><div class="scroll" id="nav"></div></nav>
 
 <main id="days"></main>
+
+<section class="shop band" id="shop">
+  <div class="wrap">
+    <h2>타이중 쇼핑 리스트</h2>
+    <p class="lead">타이중에서 꼭 사 올 만한 기념품과 마트 간식이에요. 수량을 담으면 합계가 계산되고, 담은 내용은 이 기기에 저장돼요.</p>
+    <div class="cart" aria-live="polite"><div><span class="lab">담은 상품</span><b id="cartN">0개</b></div><div><span class="lab">예상 합계</span><b id="cartT">NT$0</b></div><button type="button" id="cartX">비우기</button></div>
+    <ul class="items" id="items"></ul>
+    <p class="note">가격은 2025~2026년 공식 판매처·마트·현지 매체에 올라온 값을 기준으로 잡은 대략치예요. 합계는 각 상품의 기준가로 계산하니, 실제 결제 금액은 매장에서 확인하세요.</p>
+  </div>
+</section>
 
 <section class="bucket band" id="bucket">
   <div class="wrap">
@@ -290,7 +326,7 @@ const gmap=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURICompon
 
 const fig=k=>{const c=PH[k];if(!c)return "";const lic=c[2].startsWith("..")?"https://creativecommons.org/publicdomain/zero/1.0/":"https://creativecommons.org/licenses/"+c[2]+"/";
  return `<figure><img src="images/${k}.jpg" alt="" loading="lazy" decoding="async" width="900" height="600"><figcaption>${c[4]?"음식 예시 사진 · ":""}사진 ${esc(c[0])} · <a href="${lic}" target="_blank" rel="noopener">${esc(c[1])}</a> · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[3])}" target="_blank" rel="noopener">위키미디어 공용</a></figcaption></figure>`};
-document.getElementById("nav").innerHTML=D.map((d,i)=>`<a href="#day${i+1}">Day ${i+1}</a>`).join("")+`<a href="#bucket">먹킷리스트</a><a href="#tips">여행 팁</a>`;
+document.getElementById("nav").innerHTML=D.map((d,i)=>`<a href="#day${i+1}">Day ${i+1}</a>`).join("")+`<a href="#shop">쇼핑</a><a href="#bucket">먹킷리스트</a><a href="#tips">여행 팁</a>`;
 
 document.getElementById("days").innerHTML=D.map((d,i)=>{let n=0;return `
 <section class="day band" id="day${i+1}"><div class="wrap">
@@ -413,6 +449,36 @@ const loadWx=async()=>{if(wxBusy)return;wxBusy=true;clearTimeout(wxTimer);try{
 $("wxR").addEventListener("click",()=>{$("wxD").textContent="날씨를 불러오는 중…";$("wxM").textContent="";wxTry=0;loadWx()});
 loadWx();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
+
+/* 쇼핑 리스트: [id, 이름, 현지 표기, 설명, 기준가(NT$), 가격 표시, 단위, 판매처, 지도 검색어] */
+const S=[
+ ["s1","태양병","太陽餅","타이중을 대표하는 과자. 얇은 겹 반죽 속에 맥아당 소가 들어 있어요.",320,"NT$300~380","10개입","쯔유루 태양병 거리(太陽堂老店 등) · Day 4","太陽堂老店 自由路"],
+ ["s2","레몬 케이크","一福堂 檸檬餅","레몬 향 스펀지에 레몬 초콜릿을 입힌 타이중 노포 과자.",400,"NT$400~420","12개입 · 6개입 NT$220","이푸탕(一福堂) 쯔유루점 · Day 4","一福堂 自由路"],
+ ["s3","펑리수","日出 土鳳梨酥","새콤한 토종 파인애플로 만든 소. 미야하라 매장에서 바로 살 수 있어요.",550,"NT$550~600","12~15개입","미야하라(宮原眼科)·제4신용합작사 · Day 1","宮原眼科"],
+ ["s4","쑹쯔수","俊美 松子酥","잣을 듬뿍 넣은 바삭한 과자. 타이중 사람들이 손꼽는 선물이에요.",405,"NT$405","9개입 · 15개입 NT$675","쥔메이(俊美) 창업점, 난툰구 다진가 301호 · 코스 밖이라 택시 이동","俊美食品 大進街301號"],
+ ["s5","일월담 홍차","日月潭 紅玉紅茶","대만 품종 '홍옥(台茶18號)' 홍차. 계피·박하 향이 나요.",390,"NT$390","캔 1개","일월담 이다사오 상점가 · Day 3","日月潭紅玉"],
+ ["s6","둥취안 칠리소스","東泉辣椒醬","타이중식 볶음국수에 뿌리는 달큰한 소스. 집에서 그 맛을 그대로.",69,"NT$50~85","420ml 1병","마트(PX마트 全聯·까르푸 家樂福)","全聯福利中心 台中"],
+ ["s7","웨이리 짜장면","維力炸醬麵","대만 사람들이 즐겨 먹는 봉지 짜장 라면.",80,"NT$72~85","5개입 1봉","마트(PX마트 全聯)","全聯福利中心 台中"],
+ ["s8","타이완 맥주 골드","台灣啤酒 金牌","대만 대표 라거. 야시장 음식과 잘 맞아요.",35,"NT$35","330ml 캔 1개 · 마트 24캔 NT$600~650","편의점·마트","全聯福利中心 台中"]
+];
+const CK="taichung-shop-3n4d";
+let cart={};try{cart=JSON.parse(localStorage.getItem(CK))||{}}catch(e){}
+const nt=n=>"NT$"+n.toLocaleString("ko-KR");
+document.getElementById("items").innerHTML=S.map(([id,n,zh,d,pr,pt,u,w,q])=>`<li class="item" id="it-${id}"><div><h3>${esc(n)}<small lang="zh-Hant">${esc(zh)}</small></h3><p>${esc(d)}</p></div><div class="pr"><b>${esc(pt)}</b><small>${esc(u)}</small></div><div class="where">살 수 있는 곳: ${esc(w)} · <a href="${gmap(q)}" target="_blank" rel="noopener">지도 ›</a></div><div class="qty"><span class="sub" id="sub-${id}"></span><button type="button" data-q="${id}" data-d="-1" aria-label="${esc(n)} 빼기">−</button><output id="q-${id}">0</output><button type="button" data-q="${id}" data-d="1" aria-label="${esc(n)} 담기">+</button></div></li>`).join("");
+const drawCart=()=>{let n=0,t=0;
+ S.forEach(([id,nm,,,pr])=>{const q=cart[id]|0;n+=q;t+=q*pr;
+  document.getElementById("q-"+id).textContent=q;
+  document.getElementById("sub-"+id).textContent=q?`소계 ${nt(q*pr)}`:"";
+  document.getElementById("it-"+id).classList.toggle("in",q>0);
+  document.querySelector(`[data-q="${id}"][data-d="-1"]`).disabled=!q});
+ document.getElementById("cartN").textContent=n+"개";document.getElementById("cartT").textContent=nt(t);
+ document.getElementById("cartX").disabled=!n;
+ try{localStorage.setItem(CK,JSON.stringify(cart))}catch(e){}};
+document.getElementById("items").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;
+ const id=b.dataset.q;cart[id]=Math.max(0,Math.min(99,(cart[id]|0)+(+b.dataset.d)));if(!cart[id])delete cart[id];drawCart()});
+document.getElementById("cartX").addEventListener("click",()=>{cart={};drawCart()});
+drawCart();
+addEventListener("claude:export",e=>e.detail.setRows("#items",S.map(([id,n,zh,d,pr,pt,u,w])=>({"상품":n+" "+zh,"가격":pt,"단위":u,"살 수 있는 곳":w,"담은 수량":String(cart[id]|0)}))));
 /* 등불 */
 const g=document.getElementById("lanterns"),lp=[[30,32],[95,52],[160,50],[230,36],[300,30],[365,30]];
 g.innerHTML=lp.map(([x,y],i)=>{const s=i%2?0.85:1,yy=y+10*s;return `<g transform="translate(${x} ${yy}) scale(${s})">
@@ -428,7 +494,7 @@ g.innerHTML=lp.map(([x,y],i)=>{const s=i%2?0.85:1,yy=y+10*s;return `<g transform
 /* 현재 날짜 강조 */
 const links=[...document.querySelectorAll("nav a")];
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}}),{rootMargin:"-40% 0px -55% 0px"});
-document.querySelectorAll("main section, #bucket, #tips").forEach(s=>io.observe(s));
+document.querySelectorAll("main section, #shop, #bucket, #tips").forEach(s=>io.observe(s));
 }
 </script>
 </body>
