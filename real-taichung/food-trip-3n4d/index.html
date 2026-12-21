@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>타이중 3박 4일 먹방 코스</title>
-<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 모바일 웹 페이지. 날짜별 시간표에 맛집과 명소, 이동 정보가 순서대로 정리되어 있고 각 장소의 지도 링크와 먹킷리스트 체크 기능이 있다. 붉은 야시장 등불 그림이 있는 여행 가이드북 스타일의 일정표.">
+<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고, 시간표에는 맛집과 명소, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#1a0f0d);
@@ -20,7 +21,8 @@
 --line:light-dark(#f0d9cc,#3d2622);
 --food:light-dark(#c62a1f,#ff7a6b);
 --spot:light-dark(#1f5fa8,#8fc1ff);
---move:light-dark(#6b5a55,#c9b7ae)}
+--move:light-dark(#6b5a55,#c9b7ae);
+--price:light-dark(#8f1a14,#ffc42e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -32,7 +34,7 @@ a{color:inherit}
 h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
 
 /* hero */
-.hero{background:var(--red);color:#fff;padding-top:0;padding-bottom:28px;position:relative}
+.hero{background:var(--red);color:#fff;padding-top:0;padding-bottom:28px}
 .hero svg{display:block;width:100%;height:auto;max-height:46vh;margin:0 auto}
 .hero h1{font-size:clamp(36px,9vw,52px);margin-top:4px}
 .hero p{margin:10px 0 0;font-size:17px;color:#ffe9e4;max-width:34em}
@@ -40,8 +42,8 @@ h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;lin
 .facts li{background:var(--deep);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
 
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:6px;max-width:760px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px))}
+nav{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px))}
 .scroll{overflow-x:auto;scrollbar-width:none}.scroll a{flex:none}
 nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px}
 nav a:hover,nav a.on{background:var(--red);color:#fff}
@@ -49,16 +51,28 @@ a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--
 
 /* day */
 .day{border-bottom:8px solid var(--card)}
+.day .wrap{max-width:1180px}
 .dhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:18px}
 .dnum{background:var(--red);color:#fff;font-family:"Black Han Sans",sans-serif;border-radius:16px;width:64px;height:64px;display:grid;place-items:center;font-size:15px;line-height:1.1;text-align:center}
 .dnum b{display:block;font-size:28px;font-weight:400}
 .day h2{font-size:clamp(26px,6.5vw,36px)}
 .dsub{margin:4px 0 0;color:var(--soft);font-size:15px}
+.cols{display:grid;gap:18px}
+.mapbox{position:relative}
+.lmap{height:300px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);z-index:0}
+.mnote{display:none;font-size:13px;color:var(--soft);margin:6px 2px 0}
+.mnote.show{display:block}
+@media(min-width:900px){
+ .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+ .mapbox{order:2;position:sticky;top:76px}
+ .lmap{height:calc(100vh - 110px);max-height:680px}
+}
 ol.tl{list-style:none;margin:0;padding:0;position:relative}
 ol.tl::before{content:"";position:absolute;left:52px;top:8px;bottom:8px;width:2px;background:var(--line)}
 .st{display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;padding:10px 0;position:relative}
 .st time{font-weight:700;font-size:14px;color:var(--soft);padding-top:2px;text-align:right}
 .st::before{content:"";position:absolute;left:47px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}
+.st.pin::before{content:attr(data-n);left:42px;top:11px;width:22px;height:22px;border:0;background:var(--c);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .st.food{--c:var(--food)}.st.spot{--c:var(--spot)}.st.move{--c:var(--move)}
 .body{padding-left:6px}
 .kind{display:inline-block;font-size:13px;font-weight:700;color:var(--c);margin-bottom:2px}
@@ -66,10 +80,17 @@ ol.tl::before{content:"";position:absolute;left:52px;top:8px;bottom:8px;width:2p
 .st h3 small{font-weight:400;color:var(--soft);font-size:14px;margin-left:4px}
 .st p{margin:4px 0 0;font-size:15.5px}
 .st.move h3{font-size:16px;font-weight:500}
-.eat{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
-.eat span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:14px}
-.map{display:inline-flex;align-items:center;gap:4px;margin-top:8px;min-height:36px;font-size:14px;font-weight:700;color:var(--spot);text-decoration:none}
-.map:hover{text-decoration:underline}
+.eat{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.eat li{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:8px;padding:6px 10px;font-size:14.5px}
+.eat b{font-weight:700;color:var(--price);white-space:nowrap;text-align:right}
+.eat b small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.links a,.links button{display:inline-flex;align-items:center;min-height:36px;font:700 14px "Noto Sans KR",sans-serif;color:var(--spot);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.links a:hover,.links button:hover{text-decoration:underline}
+.leaflet-container{font:14px/1.4 "Noto Sans KR",sans-serif}
+.pinicon{background:none;border:0}
+.pinicon span{display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.pinicon i{transform:rotate(45deg);font:700 13px "Noto Sans KR",sans-serif;color:#fff;font-style:normal}
 
 /* bucket */
 .bucket{background:var(--deep);color:#fff}
@@ -103,15 +124,11 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
         <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc42e" stop-opacity=".55"/><stop offset="1" stop-color="#ffc42e" stop-opacity="0"/></radialGradient>
         <linearGradient id="lan" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e3321f"/><stop offset="1" stop-color="#a5180f"/></linearGradient>
       </defs>
-      <!-- far rooftops -->
       <path d="M0 185 L30 185 L30 160 L60 160 L60 172 L95 172 L95 150 L130 150 L130 168 L170 168 L170 140 L205 140 L205 165 L250 165 L250 152 L290 152 L290 170 L330 170 L330 146 L365 146 L365 166 L400 166 L400 210 L0 210Z" fill="#a51f16"/>
-      <!-- stall awnings -->
       <path d="M-10 200 Q60 178 130 200 Z" fill="#8f1a14"/><path d="M120 204 Q200 176 280 204 Z" fill="#7a150f"/><path d="M270 200 Q340 178 410 200 Z" fill="#8f1a14"/>
       <rect x="0" y="200" width="400" height="10" fill="#6d120c"/>
-      <!-- string -->
       <path d="M-5 18 Q100 70 200 40 T405 30" fill="none" stroke="#2b0a07" stroke-width="2"/>
       <g id="lanterns"></g>
-      <!-- steam bowl -->
       <g transform="translate(316 128)">
         <path d="M-8 -6 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
         <path d="M8 -6 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
@@ -121,7 +138,6 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
         <line x1="10" y1="-4" x2="40" y2="-30" stroke="#2b0a07" stroke-width="3" stroke-linecap="round"/>
         <line x1="16" y1="-2" x2="46" y2="-26" stroke="#2b0a07" stroke-width="3" stroke-linecap="round"/>
       </g>
-      <!-- bubble tea cup -->
       <g transform="translate(78 120)">
         <line x1="6" y1="-34" x2="12" y2="-6" stroke="#2b0a07" stroke-width="5" stroke-linecap="round"/>
         <path d="M-18 -10 H24 L18 40 H-12Z" fill="#f6dcc0"/>
@@ -131,8 +147,8 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
       </g>
     </svg>
     <h1>타이중 3박 4일<br>먹방 코스</h1>
-    <p>야시장에서 시작해 버블티 원조집, 시장 노포, 일월담 차예단까지. 하루 다섯 끼 같은 동선에 꼭 봐야 할 명소를 사이사이 넣었어요.</p>
-    <ul class="facts"><li>3박 4일</li><li>야시장 2곳</li><li>명소 8곳</li><li>일월담 당일치기</li></ul>
+    <p>야시장에서 시작해 버블티 원조집, 시장 노포, 일월담 차예단까지. 하루 다섯 끼 같은 동선에 꼭 봐야 할 명소를 사이사이 넣었어요. 날짜마다 지도에 동선을 그려 두었어요.</p>
+    <ul class="facts"><li>3박 4일</li><li>야시장 2곳</li><li>명소 8곳</li><li>일월담 당일치기</li><li>가격은 대만 달러(NT$)</li></ul>
   </div>
 </header>
 
@@ -154,6 +170,8 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
   <div class="wrap">
     <h2>떠나기 전 체크</h2>
     <dl>
+      <dt>가격 보는 법</dt>
+      <dd>모든 가격은 대만 달러(NT$)예요. 2025~2026년 현지 매체·블로그·공식 메뉴에 올라온 값을 모은 대략치라 가게마다, 시기마다 다를 수 있어요. 앉아서 먹는 식당(딩왕 훠궈, 친위안춘)은 서비스료 10%가 따로 붙어요. '예전 가격'이라고 적은 메뉴는 최근 자료를 찾지 못해 몇 년 전 값을 적은 것이니 현장 가격을 확인하세요.</dd>
       <dt>공항 → 타이중</dt>
       <dd>타오위안 공항에서 공항 MRT로 고속철 타오위안역, 고속철로 타이중역(약 40분)까지 가는 방법이 가장 편해요. 고속철 타이중역에서 시내(타이중 기차역)까지는 대만철도(TRA)로 환승해 약 10분입니다. 타이중 국제공항 직항편이 있다면 시내까지 버스·택시로 바로 이동할 수 있어요.</dd>
       <dt>숙소 위치</dt>
@@ -161,73 +179,120 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
       <dt>교통</dt>
       <dd>시내는 버스와 택시·우버를 섞어 다니면 됩니다. 교통카드(이지카드 悠遊卡, 아이패스 一卡通)를 하나 만들어 버스·편의점에서 함께 쓰세요. 동하이대학·가오메이 습지처럼 먼 곳은 택시가 시간을 많이 아껴 줍니다.</dd>
       <dt>현금과 영업시간</dt>
-      <dd>야시장과 시장 노점은 현금만 받는 곳이 많아요. 시장 노포는 오전~이른 오후에 문을 닫거나 재료가 떨어지면 일찍 마감하고, 정기 휴무일도 제각각이니 출발 전 지도 앱에서 영업 여부를 한 번 더 확인하세요.</dd>
+      <dd>야시장과 시장 노점은 현금만 받는 곳이 많아요. 시장 노포는 재료가 떨어지면 일찍 마감하고, 정기 휴무일도 제각각이니 출발 전 지도 앱에서 영업 여부를 한 번 더 확인하세요.</dd>
       <dt>가오메이 습지 일몰</dt>
       <dd>일몰 시각은 계절마다 달라요(겨울 17시 전후, 여름 18시 40분 전후). 바닷바람이 강하니 겉옷을 챙기고, 물때에 따라 습지 산책로 입장이 제한될 수 있어요.</dd>
     </dl>
   </div>
 </section>
 
-<footer class="band"><div class="wrap">리얼 타이중 · 먹방 3박 4일 코스. 가게 정보와 운영 시간은 현지 사정에 따라 바뀔 수 있어요.</div></footer>
+<footer class="band"><div class="wrap">리얼 타이중 · 먹방 3박 4일 코스. 가게 정보, 가격, 운영 시간은 현지 사정에 따라 바뀔 수 있어요. 지도 데이터 © OpenStreetMap 기여자.</div></footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
+/* 단계: t 시각, k 종류(food·spot·move), n 이름, zh 현지 표기, d 설명, q 지도 검색어, at [위도, 경도],
+   eat 메뉴 [이름, 가격, 비고] — 가격은 대만 달러(NT$), 대략치 */
 const D=[
  {t:"타이중역 주변 노포와 첫 야시장",s:"도착하자마자 시장 밥 한 끼, 디저트, 그리고 타이중 최대 야시장",steps:[
-  ["11:30","move","타이중 기차역 도착","고속철 타이중역에서 대만철도로 환승해 시내로. 짐은 숙소에 먼저 맡겨 두세요."],
-  ["12:00","food","제2시장","第二市場","1917년 일본 통치기에 문을 연 육각형 시장. 노점 여러 곳을 돌며 조금씩 나눠 먹는 게 정석이에요.",["리하이 루러우판(李海魯肉飯)","라오왕 차이터우궈(老王菜頭粿)","산다이 푸저우이몐(三代福州意麵)"],"台中第二市場"],
-  ["13:30","spot","타이중공원 호심정","台中公園 湖心亭","1908년 개장한 공원. 호수 위 쌍둥이 지붕 정자는 타이중의 상징이에요. 소화 겸 한 바퀴 산책.",null,"台中公園 湖心亭"],
-  ["14:30","food","미야하라 & 제4신용합작사","宮原眼科 · 第四信用合作社","옛 안과 건물과 옛 은행 건물을 되살린 디저트 가게. 토핑을 골라 얹는 아이스크림과 펑리수 선물 쇼핑을 한 번에.",["아이스크림","펑리수(鳳梨酥)"],"宮原眼科"],
-  ["15:30","spot","옛 타이중역 & 뤼쿵 철도","台中舊站 · 綠空鐵道","1917년 붉은 벽돌 옛 역사와, 폐선된 고가 철로를 걷는 길로 만든 공원. 사진 명소예요.",null,"台中舊站"],
-  ["17:00","move","숙소 체크인 · 휴식","밤에 많이 먹으려면 이때 꼭 쉬어 두세요."],
-  ["18:30","food","펑자 야시장","逢甲夜市","타이중에서 가장 큰 야시장. 대학가라 값싸고 새로운 길거리 음식이 계속 생겨나요. 줄 긴 집을 따라가면 실패가 없습니다.",["다창바오샤오창(大腸包小腸)","지파이(雞排)","취두부(臭豆腐)","치즈 감자"],"逢甲夜市"]
+  {t:"11:30",k:"move",n:"타이중 기차역 도착",d:"고속철 타이중역에서 대만철도로 환승해 시내로. 짐은 숙소에 먼저 맡겨 두세요."},
+  {t:"12:00",k:"food",n:"제2시장",zh:"第二市場",at:[24.1433,120.6800],q:"台中第二市場",d:"1917년 일본 통치기에 문을 연 육각형 시장. 노점 여러 곳을 돌며 조금씩 나눠 먹는 게 정석이에요.",
+   eat:[["리하이 루러우판(李海魯肉飯)","NT$50~70"],["라오왕 차이터우궈(老王菜頭粿)","NT$30~60","달걀·쌀소시지 추가 시"],["산다이 푸저우 건이몐(福州乾意麵)","NT$50"]]},
+  {t:"13:30",k:"spot",n:"타이중공원 호심정",zh:"台中公園 湖心亭",at:[24.1445,120.6845],q:"台中公園 湖心亭",d:"1908년 개장한 공원. 호수 위 쌍둥이 지붕 정자는 타이중의 상징이에요. 소화 겸 한 바퀴 산책."},
+  {t:"14:30",k:"food",n:"미야하라 & 제4신용합작사",zh:"宮原眼科 · 第四信用合作社",at:[24.1380,120.6835],q:"宮原眼科",d:"옛 안과 건물과 옛 은행 건물을 되살린 디저트 가게. 토핑을 골라 얹는 아이스크림과 펑리수 선물 쇼핑을 한 번에.",
+   eat:[["아이스크림 1스쿱","NT$90"],["아이스크림 2스쿱","NT$150~170","와플콘 +NT$20"]]},
+  {t:"15:30",k:"spot",n:"옛 타이중역 & 뤼쿵 철도",zh:"台中舊站 · 綠空鐵道",at:[24.1372,120.6862],q:"台中舊站",d:"1917년 붉은 벽돌 옛 역사와, 폐선된 고가 철로를 걷는 길로 만든 공원. 사진 명소예요."},
+  {t:"17:00",k:"move",n:"숙소 체크인 · 휴식",d:"밤에 많이 먹으려면 이때 꼭 쉬어 두세요. 펑자 야시장까지는 버스·택시로 약 30분."},
+  {t:"18:30",k:"food",n:"펑자 야시장",zh:"逢甲夜市",at:[24.1745,120.6460],q:"逢甲夜市",d:"타이중에서 가장 큰 야시장. 대학가라 값싸고 새로운 길거리 음식이 계속 생겨나요. 줄 긴 집을 따라가면 실패가 없습니다.",
+   eat:[["다창바오샤오창(大腸包小腸)","NT$75"],["지파이(雞排)","NT$100"],["취두부(臭豆腐)","NT$50~80"],["치즈 감자","NT$50~70"]]}
  ]},
  {t:"버블티 원조집과 바다 위 일몰",s:"시내 건축 명소를 지나 서쪽 해안까지, 저녁은 항구 해산물",steps:[
-  ["10:30","food","춘수당 쓰웨이 본점","春水堂 四維創始店","버블티(전주나이차)를 처음 만들었다고 알려진 찻집의 1호점. 브런치로 버블티와 국수를 함께.",["전주나이차(珍珠奶茶)","궁푸몐(功夫麵)"],"春水堂 四維創始店"],
-  ["12:00","spot","국립 타이중 극장","臺中國家歌劇院","이토 도요가 설계한 동굴 같은 곡면 건물. 로비와 옥상 정원을 무료로 둘러볼 수 있어요(공간별 개방 시간 확인).",null,"臺中國家歌劇院"],
-  ["13:30","move","택시로 동하이대학 이동","약 20~30분."],
-  ["14:00","spot","동하이대학 루쓰이 교회","東海大學 路思義教堂","곡선 지붕 두 장이 맞닿은 상징적인 교회 건물. 캠퍼스 산책로도 예뻐요.",null,"東海大學 路思義教堂"],
-  ["15:00","food","동하이 유제품 가게","東海乳品小棧","대학 목장 우유로 만든 우유·아이스크림. 캠퍼스 안 간식 명소예요.",["동하이 우유","소프트아이스크림"],"東海乳品小棧"],
-  ["15:40","move","택시로 가오메이 습지 이동","약 40분. 일몰 1시간 전 도착이 목표."],
-  ["16:30","spot","가오메이 습지","高美濕地","바다 위로 늘어선 풍력 발전기와 나무 산책로. 물이 고인 갯벌에 비치는 일몰이 타이중 최고의 풍경이에요.",null,"高美濕地"],
-  ["18:30","food","우치 어항","梧棲漁港","습지에서 가까운 항구 수산시장. 고른 해산물을 바로 조리해 주는 식당이 줄지어 있어요.",["생선회","해산물 볶음","굴 요리"],"梧棲漁港"]
+  {t:"10:30",k:"food",n:"춘수당 쓰웨이 본점",zh:"春水堂 四維創始店",at:[24.1495,120.6640],q:"春水堂 四維創始店",d:"버블티(전주나이차)를 처음 만들었다고 알려진 찻집의 1호점. 브런치로 버블티와 국수를 함께.",
+   eat:[["전주나이차(珍珠奶茶)","NT$110 / 190","작은 잔 / 중간 잔"],["궁푸몐(功夫麵)","NT$125"]]},
+  {t:"12:00",k:"spot",n:"국립 타이중 극장",zh:"臺中國家歌劇院",at:[24.1626,120.6403],q:"臺中國家歌劇院",d:"이토 도요가 설계한 동굴 같은 곡면 건물. 로비와 옥상 정원을 무료로 둘러볼 수 있어요(공간별 개방 시간 확인)."},
+  {t:"13:30",k:"move",n:"택시로 동하이대학 이동",d:"약 20~30분."},
+  {t:"14:00",k:"spot",n:"동하이대학 루쓰이 교회",zh:"東海大學 路思義教堂",at:[24.1798,120.6005],q:"東海大學 路思義教堂",d:"곡선 지붕 두 장이 맞닿은 상징적인 교회 건물. 캠퍼스 산책로도 예뻐요."},
+  {t:"15:00",k:"food",n:"동하이 유제품 가게",zh:"東海乳品小棧",at:[24.1823,120.5967],q:"東海乳品小棧",d:"대학 목장 우유로 만든 우유·아이스크림. 캠퍼스 안 간식 명소예요. 현금만 받아요.",
+   eat:[["동하이 우유(작은 병)","약 NT$22","예전 가격"],["우유 아이스크림","약 NT$42","예전 가격"]]},
+  {t:"15:40",k:"move",n:"택시로 가오메이 습지 이동",d:"약 40분. 일몰 1시간 전 도착이 목표."},
+  {t:"16:30",k:"spot",n:"가오메이 습지",zh:"高美濕地",at:[24.3121,120.5497],q:"高美濕地",d:"바다 위로 늘어선 풍력 발전기와 나무 산책로. 물이 고인 갯벌에 비치는 일몰이 타이중 최고의 풍경이에요."},
+  {t:"18:30",k:"food",n:"우치 어항",zh:"梧棲漁港",at:[24.2879,120.5150],q:"梧棲漁港",d:"습지에서 가까운 항구 수산시장. 시장에서 고른 해산물을 식당에 맡기면 바로 조리해 줘요(代客料理).",
+   eat:[["생선회 한 접시","NT$100~250"],["조리비","요리당 약 NT$100","갑각류는 무게로 계산하기도"],["1인 식비","약 NT$400~650","해산물 + 조리비"]]}
  ]},
  {t:"일월담 당일치기와 마라 훠궈",s:"호수 위 배를 타고 차예단·총통어, 돌아와서는 타이중 출신 훠궈",steps:[
-  ["07:30","food","타이중식 아침: 볶음국수 + 둥취안 칠리소스","炒麵 · 東泉辣椒醬","타이중 사람들이 아침에 즐겨 먹는 조합. 동네 아침 가게에서 볶음국수에 달큰한 둥취안 소스를 듬뿍.",["볶음국수","더우장(豆漿)"],"台中 東泉辣椒醬 炒麵 早餐"],
-  ["08:30","move","버스로 일월담 이동","타이중역·고속철 타이중역에서 난터우 버스(南投客運)로 약 1시간 30분~2시간."],
-  ["10:30","spot","일월담 유람선 · 쉬안광쓰","日月潭 · 玄光寺","수이서 선착장에서 배를 타고 호수를 건너요. 쉬안광쓰 선착장에서 내려 호수 전망을 보며 잠시 쉬기.",null,"玄光寺 日月潭"],
-  ["11:00","food","아포 차예단","阿婆茶葉蛋","쉬안광쓰 앞 명물. 홍차와 표고버섯으로 졸인 차예단이에요.",["차예단(茶葉蛋)"],"阿婆茶葉蛋 日月潭"],
-  ["12:00","food","이다사오 마을 점심","伊達邵","원주민 사오족 마을의 먹자골목. 일월담에서 잡히는 민물생선 '총통어'가 명물이에요.",["총통어(總統魚)","산돼지 소시지","일월담 홍차"],"伊達邵老街"],
-  ["14:00","spot","샹산 방문자 센터","向山遊客中心","노출 콘크리트 건물 위로 호수가 펼쳐지는 전망 명소. 호숫가 자전거길과 이어져 있어요.",null,"向山遊客中心"],
-  ["16:30","move","버스로 타이중 복귀","퇴근 시간대에는 도착이 늦어질 수 있어요."],
-  ["19:00","food","딩왕 마라 훠궈","鼎王麻辣鍋","타이중에서 시작한 훠궈 체인. 매운 마라탕과 맑은 탕을 반반 주문해 보세요.",["마라 훠궈","오리 선지 · 두부"],"鼎王麻辣鍋 台中"],
-  ["21:00","food","이중제 야식(선택)","一中街","타이중 제1고 앞 학생 거리. 배가 남았다면 오래된 빙수집과 길거리 간식으로 마무리.",["펑런빙(豐仁冰)"],"一中街"]
+  {t:"07:30",k:"food",n:"타이중식 아침: 볶음국수 + 둥취안 칠리소스",zh:"炒麵 · 東泉辣椒醬",q:"台中 炒麵 早餐",d:"타이중 사람들이 아침에 즐겨 먹는 조합. 숙소 근처 아침 가게에서 볶음국수에 달큰한 둥취안 소스를 듬뿍.",
+   eat:[["볶음국수(炒麵)","약 NT$40"]]},
+  {t:"08:30",k:"move",n:"버스로 일월담 이동",d:"타이중역·고속철 타이중역에서 난터우 버스(南投客運)로 약 1시간 30분~2시간."},
+  {t:"10:30",k:"spot",n:"일월담 유람선 · 쉬안광쓰",zh:"日月潭 · 玄光寺",at:[23.8510,120.9255],q:"玄光寺 日月潭",d:"수이서 선착장에서 배를 타고 호수를 건너요. 쉬안광쓰 선착장에서 내려 호수 전망을 보며 잠시 쉬기."},
+  {t:"11:00",k:"food",n:"아포 차예단",zh:"阿婆茶葉蛋",at:[23.8505,120.9262],q:"阿婆茶葉蛋 日月潭",d:"쉬안광쓰 선착장 앞 명물. 홍차와 표고버섯으로 졸인 차예단이에요.",
+   eat:[["차예단(茶葉蛋) 1개","NT$13~15"]]},
+  {t:"12:00",k:"food",n:"이다사오 마을 점심",zh:"伊達邵",at:[23.8516,120.9349],q:"伊達邵老街",d:"원주민 사오족 마을의 먹자골목. 일월담에서 잡히는 민물생선 '총통어'가 명물이에요.",
+   eat:[["총통어(總統魚)","NT$250~500","크기에 따른 시가"]]},
+  {t:"14:00",k:"spot",n:"샹산 방문자 센터",zh:"向山遊客中心",at:[23.8513,120.8975],q:"向山遊客中心",d:"노출 콘크리트 건물 위로 호수가 펼쳐지는 전망 명소. 호숫가 자전거길과 이어져 있어요."},
+  {t:"16:30",k:"move",n:"버스로 타이중 복귀",d:"퇴근 시간대에는 도착이 늦어질 수 있어요."},
+  {t:"19:00",k:"food",n:"딩왕 마라 훠궈",zh:"鼎王麻辣鍋",at:[24.1510,120.6585],q:"鼎王麻辣鍋 精誠店",d:"타이중에서 시작한 훠궈 체인. 매운 마라탕과 맑은 쏸차이(酸菜) 탕을 반반 주문해 보세요. 고기·채소는 따로 주문해요.",
+   eat:[["탕 기본료(1인)","NT$138","서비스료 10% 별도"],["테이블 최소 주문","NT$650"]]},
+  {t:"21:00",k:"food",n:"이중제 야식(선택)",zh:"一中街",at:[24.1490,120.6850],q:"一中豐仁冰",d:"타이중 제1고 앞 학생 거리. 배가 남았다면 70년 넘은 빙수집 펑런빙으로 마무리.",
+   eat:[["펑런빙(豐仁冰)","NT$45"]]}
  ]},
  {t:"골목 산책과 기념품 쇼핑",s:"옛 관사 마을과 산책길, 샤오룽바오 점심, 태양병 거리",steps:[
-  ["10:00","move","체크아웃 · 짐 맡기기","숙소에 짐을 맡기거나 역 코인로커를 이용하세요."],
-  ["10:30","spot","심계신촌 · 차오우다오","審計新村 · 草悟道","옛 공무원 관사를 개조한 작은 가게·카페 골목과 그 옆 녹지 산책길. 대부분 가게는 오전 늦게 문을 열어요.",["수제 디저트","카페"],"審計新村"],
-  ["12:30","food","친위안춘","沁園春","1949년부터 이어 온 강남식 노포. 샤오룽바오와 만두류가 대표 메뉴예요.",["샤오룽바오(小籠包)","새우 볶음밥"],"沁園春 台中"],
-  ["14:00","food","쯔유루 태양병 거리","自由路 太陽餅","타이중 대표 기념품 태양병(太陽餅) 가게들이 모인 길. 가게마다 시식해 보고 고르세요.",["태양병(太陽餅)","쑹쯔수(松子酥)"],"自由路 太陽餅"],
-  ["15:30","move","공항으로 이동","고속철로 타오위안 공항 방향, 비행기 출발 3시간 전 도착 목표."]
+  {t:"10:00",k:"move",n:"체크아웃 · 짐 맡기기",d:"숙소에 짐을 맡기거나 역 코인로커를 이용하세요."},
+  {t:"10:30",k:"spot",n:"심계신촌 · 차오우다오",zh:"審計新村 · 草悟道",at:[24.1440,120.6620],q:"審計新村",d:"옛 공무원 관사를 개조한 작은 가게·카페 골목과 그 옆 녹지 산책길. 대부분 가게는 오전 늦게 문을 열어요."},
+  {t:"12:30",k:"food",n:"친위안춘",zh:"沁園春",at:[24.1406,120.6795],q:"沁園春 台中",d:"1949년부터 이어 온 강남식 노포. 샤오룽바오와 만두류가 대표 메뉴예요. 수요일 휴무로 알려져 있어요.",
+   eat:[["샤오룽바오(小籠包)","NT$230~275","서비스료 10% 별도"]]},
+  {t:"14:00",k:"food",n:"쯔유루 태양병 거리",zh:"自由路 太陽餅",at:[24.1405,120.6815],q:"自由路 太陽餅",d:"타이중 대표 기념품 태양병(太陽餅) 가게들이 모인 길. 가게마다 시식해 보고 고르세요.",
+   eat:[["태양병 10개입(태양당 노점)","NT$300~380"]]},
+  {t:"15:30",k:"move",n:"공항으로 이동",d:"고속철로 타오위안 공항 방향, 비행기 출발 3시간 전 도착 목표."}
  ]}
 ];
 const K={food:"먹방",spot:"명소",move:"이동"};
+const COL={food:"#c62a1f",spot:"#1f5fa8"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mapUrl=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+const gmap=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
 
 document.getElementById("nav").innerHTML=D.map((d,i)=>`<a href="#day${i+1}">Day ${i+1}</a>`).join("")+`<a href="#bucket">먹킷리스트</a><a href="#tips">여행 팁</a>`;
 
-document.getElementById("days").innerHTML=D.map((d,i)=>`
+document.getElementById("days").innerHTML=D.map((d,i)=>{let n=0;return `
 <section class="day band" id="day${i+1}"><div class="wrap">
  <div class="dhead"><div class="dnum">DAY<b>${i+1}</b></div><div><h2>${esc(d.t)}</h2><p class="dsub">${esc(d.s)}</p></div></div>
- <ol class="tl">${d.steps.map(s=>{
-   const [tm,k]=s;
-   if(k==="move")return `<li class="st move"><time>${tm}</time><div class="body"><span class="kind">${K[k]}</span><h3>${esc(s[2])}</h3><p>${esc(s[3])}</p></div></li>`;
-   const [, ,name,zh,desc,eat,q]=s;
-   return `<li class="st ${k}"><time>${tm}</time><div class="body"><span class="kind">${K[k]}</span><h3>${esc(name)}<small lang="zh-Hant">${esc(zh)}</small></h3><p>${esc(desc)}</p>${eat?`<div class="eat">${eat.map(e=>`<span>${esc(e)}</span>`).join("")}</div>`:""}<a class="map" href="${mapUrl(q)}" target="_blank" rel="noopener">구글 지도에서 보기 ›</a></div></li>`;
- }).join("")}</ol>
-</div></section>`).join("");
+ <div class="cols">
+  <div class="mapbox"><div class="lmap" id="map${i}" role="region" aria-label="Day ${i+1} 동선 지도"></div><p class="mnote" id="note${i}">지도 배경을 불러오지 못했어요. 번호 핀과 동선만 표시돼요.</p></div>
+  <ol class="tl">${d.steps.map(s=>{
+   if(s.k==="move")return `<li class="st move"><time>${s.t}</time><div class="body"><span class="kind">${K[s.k]}</span><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p></div></li>`;
+   const num=s.at?++n:0;
+   return `<li class="st ${s.k}${num?" pin":""}"${num?` data-n="${num}"`:""}><time>${s.t}</time><div class="body"><span class="kind">${K[s.k]}</span><h3>${esc(s.n)}${s.zh?`<small lang="zh-Hant">${esc(s.zh)}</small>`:""}</h3><p>${esc(s.d)}</p>${s.eat?`<ul class="eat">${s.eat.map(([m,p,x])=>`<li><span>${esc(m)}</span><b>${esc(p)}${x?`<small>${esc(x)}</small>`:""}</b></li>`).join("")}</ul>`:""}<div class="links">${num?`<button type="button" data-day="${i}" data-pin="${num-1}">지도에서 보기</button>`:""}<a href="${gmap(s.q)}" target="_blank" rel="noopener">구글 지도 길찾기 ›</a></div></div></li>`;
+  }).join("")}</ol>
+ </div>
+</div></section>`}).join("");
 
+/* 날짜별 지도: Leaflet + OpenStreetMap */
+const maps=[],marks=[];
+if(window.L){
+ D.forEach((d,i)=>{
+  const pts=d.steps.filter(s=>s.at);
+  const m=L.map("map"+i,{scrollWheelZoom:false,tap:true});
+  const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'}).addTo(m);
+  let warned=false;tiles.on("tileerror",()=>{if(!warned){warned=true;document.getElementById("note"+i).classList.add("show")}});
+  L.polyline(pts.map(s=>s.at),{color:"#c62a1f",weight:3,opacity:.8,dashArray:"6 8"}).addTo(m);
+  marks[i]=pts.map((s,j)=>L.marker(s.at,{title:s.n,icon:L.divIcon({className:"pinicon",iconSize:[28,28],iconAnchor:[14,28],popupAnchor:[0,-26],html:`<span style="background:${COL[s.k]}"><i>${j+1}</i></span>`})})
+   .bindPopup(`<b>${j+1}. ${esc(s.n)}</b><br>${esc(s.t)} · ${K[s.k]}${s.zh?`<br><span lang="zh-Hant">${esc(s.zh)}</span>`:""}`).addTo(m));
+  m.fitBounds(L.latLngBounds(pts.map(s=>s.at)),{padding:[28,28]});
+  maps[i]=m;
+ });
+ const ro=new ResizeObserver(()=>maps.forEach(m=>m.invalidateSize()));
+ document.querySelectorAll(".lmap").forEach(el=>ro.observe(el));
+}else{
+ document.querySelectorAll(".mnote").forEach(el=>{el.textContent="지도를 불러오지 못했어요. 각 장소의 구글 지도 링크를 이용하세요.";el.classList.add("show")});
+}
+document.getElementById("days").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-day]");if(!b||!maps.length)return;
+ const i=+b.dataset.day,mk=marks[i][+b.dataset.pin];
+ maps[i].setView(mk.getLatLng(),16);mk.openPopup();
+ const box=document.getElementById("map"+i),r=box.getBoundingClientRect();
+ if(r.top<60||r.bottom>innerHeight)box.scrollIntoView({block:"center"});
+});
+
+/* 먹킷리스트 */
 const B=[
  ["b1","루러우판","제2시장 · Day 1"],["b2","차이터우궈","제2시장 · Day 1"],["b3","미야하라 아이스크림","Day 1"],
  ["b4","다창바오샤오창","펑자 야시장 · Day 1"],["b5","지파이","펑자 야시장 · Day 1"],["b6","취두부","펑자 야시장 · Day 1"],
@@ -248,9 +313,9 @@ upd();
 
 addEventListener("claude:export",e=>e.detail.setRows("#list",B.map(([id,n,w])=>({"메뉴":n,"장소":w,"먹음":document.getElementById(id).checked?"예":"아니요"}))));
 
-/* lanterns along the string */
-const g=document.getElementById("lanterns"),pts=[[30,32],[95,52],[160,50],[230,36],[300,30],[365,30]];
-g.innerHTML=pts.map(([x,y],i)=>{const s=i%2?0.85:1,yy=y+10*s;return `<g transform="translate(${x} ${yy}) scale(${s})">
+/* 등불 */
+const g=document.getElementById("lanterns"),lp=[[30,32],[95,52],[160,50],[230,36],[300,30],[365,30]];
+g.innerHTML=lp.map(([x,y],i)=>{const s=i%2?0.85:1,yy=y+10*s;return `<g transform="translate(${x} ${yy}) scale(${s})">
  <circle r="38" fill="url(#glow)" cy="26"/>
  <line y1="-10" y2="0" stroke="#2b0a07" stroke-width="2"/>
  <rect x="-10" y="0" width="20" height="6" rx="1" fill="#ffc42e"/>
@@ -260,7 +325,7 @@ g.innerHTML=pts.map(([x,y],i)=>{const s=i%2?0.85:1,yy=y+10*s;return `<g transfor
  <rect x="-10" y="45" width="20" height="6" rx="1" fill="#ffc42e"/>
  <path d="M-3 51 L-4 66 M0 51 V68 M3 51 L4 66" stroke="#ffc42e" stroke-width="2"/></g>`}).join("");
 
-/* active day in nav */
+/* 현재 날짜 강조 */
 const links=[...document.querySelectorAll("nav a")];
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}}),{rootMargin:"-40% 0px -55% 0px"});
 document.querySelectorAll("main section, #bucket, #tips").forEach(s=>io.observe(s));
