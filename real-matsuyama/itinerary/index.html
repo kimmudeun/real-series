@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마쓰야마 3박 4일 일정</title>
+<meta name="claude:search" content="일본 에히메현 마쓰야마 3박 4일 기본 여행 코스를 날짜별 타임라인으로 정리한 모바일 웹 페이지. 도고온센, 마쓰야마성, 오즈, 시모나다역 같은 명소와 도미밥, 나베야키 우동, 고시키 소면 등 식당을 시간순으로 보여 주고 각 장소의 지도 링크를 단다. 귤색 머리 띠와 성과 바다 일러스트가 있는 여행 가이드북 같은 일정표.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14110f);--ink:light-dark(#1d1a17,#f3ede6);--mute:light-dark(#5f574f,#b9afa4);
+--or:#f07d0a;--or2:light-dark(#fff1e2,#2a1d10);--sea:light-dark(#0f6f8f,#5bc2e0);--red:light-dark(#c2272d,#ff7a72);
+--line:light-dark(#eadfd3,#3a312a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header{background:var(--or);color:#2a1300;padding-top:max(24px,env(safe-area-inset-top,0px))}
+header h1{font-size:clamp(38px,10vw,52px)}
+header p{margin:8px 0 0;font-size:17px;max-width:34em}
+header svg{display:block;width:100%;height:auto;margin-top:18px;border-radius:18px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.facts li{background:#fff6ec;color:#3a1c00;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:8px;padding:10px max(5vw,16px);max-width:800px;margin:0 auto}
+nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--or2);text-decoration:none;font-weight:700;font-size:15px}
+nav a.on{background:var(--or);color:#2a1300}
+a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.scroll{overflow-x:auto;scrollbar-width:none}
+section.day{border-bottom:8px solid var(--or2)}
+.dn{display:inline-block;font-family:"Do Hyeon",sans-serif;font-size:20px;color:var(--or)}
+section h2{font-size:clamp(30px,7vw,40px);margin-top:4px}
+.lead{color:var(--mute);margin:10px 0 0}
+ol{list-style:none;margin:20px 0 0;padding:0}
+ol li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;position:relative;padding-bottom:20px}
+ol li::before{content:"";position:absolute;left:25px;top:30px;bottom:0;width:2px;background:var(--line)}
+ol li:last-child::before{display:none}
+.t{font-weight:700;font-size:14px;color:var(--mute);padding-top:3px;text-align:right}
+.c{border-radius:14px;padding:12px 14px;background:var(--bg);border:1px solid var(--line)}
+.c.k-food{background:var(--or2);border-color:transparent}
+.c.k-spot{border-color:var(--sea)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;vertical-align:2px}
+.k-spot .tag{background:var(--sea);color:#fff}
+.k-food .tag{background:var(--or);color:#2a1300}
+.k-move .tag,.k-stay .tag{background:var(--line);color:var(--ink)}
+.c b{font-size:17px}
+.jp{color:var(--mute);font-size:14px;margin-left:4px}
+.c p{margin:6px 0 0;font-size:15px}
+.tip{color:var(--red)}
+.map{display:inline-flex;align-items:center;min-height:36px;margin-top:6px;font-size:14px;font-weight:700;color:var(--sea);text-decoration:none}
+.map:hover{text-decoration:underline}
+.box{background:var(--or2);border-radius:18px;padding:18px}
+.box h2{font-size:30px}
+.box ul{margin:12px 0 0;padding-left:20px}
+.box li{margin-bottom:8px}
+footer{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>마쓰야마 3박 4일</h1>
+  <p>도고온센에서 자고, 마쓰야마성에 오르고, 바다 앞 간이역에서 해 지는 걸 보는 기본 코스입니다.</p>
+  <ul class="facts"><li>에히메현 · 시코쿠</li><li>숙소 도고온센 3박</li><li>시내 이동은 노면전차</li></ul>
+  <svg viewBox="0 0 400 190" role="img" aria-label="바다 위 언덕에 선 마쓰야마성과 귤">
+   <defs>
+    <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd59a"/><stop offset="1" stop-color="#ffe9cc"/></linearGradient>
+    <linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa3c4"/><stop offset="1" stop-color="#0f6f8f"/></linearGradient>
+   </defs>
+   <rect width="400" height="190" fill="url(#sk)"/>
+   <circle cx="320" cy="62" r="26" fill="#fff6e6"/>
+   <path d="M0 128 Q60 108 120 122 T240 116 T400 120 V190 H0Z" fill="#f2c79a"/>
+   <path d="M60 150 Q120 54 200 62 Q262 68 320 150Z" fill="#5d7f4a"/>
+   <path d="M200 62 Q262 68 320 150 H250 Q240 100 200 62Z" fill="#46663a"/>
+   <g transform="translate(170 22)">
+    <rect x="6" y="34" width="48" height="12" fill="#e9e2d6"/>
+    <path d="M0 36 L30 22 L60 36Z" fill="#2d3238"/>
+    <rect x="13" y="16" width="34" height="10" fill="#f4efe6"/>
+    <path d="M6 18 L30 6 L54 18Z" fill="#2d3238"/>
+    <rect x="20" y="2" width="20" height="6" fill="#f4efe6"/>
+    <path d="M14 4 L30 -6 L46 4Z" fill="#2d3238"/>
+    <rect x="26" y="38" width="8" height="8" fill="#2d3238"/>
+   </g>
+   <rect x="0" y="150" width="400" height="40" fill="url(#se)"/>
+   <path d="M0 162 Q40 158 80 162 T160 162 M220 172 Q260 168 300 172 T380 172" stroke="#bfe6f2" stroke-width="2" fill="none"/>
+   <g>
+    <circle cx="44" cy="118" r="20" fill="#f07d0a"/><path d="M44 118 A20 20 0 0 1 30 104" stroke="#ffb35c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M44 98 Q54 88 64 92 Q56 100 44 98Z" fill="#4f7a2e"/>
+    <circle cx="76" cy="132" r="14" fill="#f58f1f"/><path d="M76 118 Q83 111 90 114 Q84 120 76 118Z" fill="#4f7a2e"/>
+   </g>
+  </svg>
+ </div>
+</header>
+
+<nav aria-label="날짜 바로가기"><div class="scroll" id="nav">
+ <a href="#day1">1일 도고온센</a><a href="#day2">2일 마쓰야마성</a><a href="#day3">3일 오즈·시모나다</a><a href="#day4">4일 귀국</a><a href="#tips">교통·팁</a>
+</div></nav>
+
+<main id="days"></main>
+
+<section class="band" id="tips">
+ <div class="wrap box">
+  <h2>알고 가면 편한 것</h2>
+  <ul>
+   <li><b>공항 → 시내</b> 마쓰야마공항에서 리무진 버스가 JR 마쓰야마역, 오카이도, 도고온센까지 갑니다. 도고온센까지 약 40분.</li>
+   <li><b>시내 이동</b> 이요테쓰 노면전차가 도고온센, 오카이도(마쓰야마성 입구), JR 마쓰야마역을 잇습니다. 하루에 여러 번 타면 1일 승차권이 이득입니다.</li>
+   <li><b>오즈·시모나다</b> JR 요산선을 탑니다. 시모나다역을 지나는 해안 노선은 열차가 1~2시간에 한 대꼴이라 시간표를 미리 정해 두세요.</li>
+   <li><b>휴관일</b> 반스이소, 언덕 위의 구름 뮤지엄은 월요일 휴관(공휴일이면 다음 날)입니다. 2일 차가 월요일이면 3일 차와 순서를 바꾸세요.</li>
+   <li><b>봇짱 열차</b> 도고온센과 시내를 오가던 관광 증기기관차 모양 열차는 운행이 멈춘 적이 있습니다. 타려면 운행 여부를 먼저 확인하세요.</li>
+   <li><b>기념품</b> 이치로쿠 타르트, 봇짱 당고, 귤 주스, 귤 젤리가 대표적입니다.</li>
+  </ul>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">
+ 영업시간, 요금, 열차 시간은 바뀔 수 있으니 출발 전에 공식 안내를 확인하세요. 시간은 이동 시간을 감안한 대략의 기준입니다.
+</div></footer>
+
+<script>
+{
+const D=[
+{id:"day1",title:"도착, 그리고 도고온센",lead:"공항에서 바로 도고로 가 짐을 풀고, 온천 거리를 천천히 걷습니다.",items:[
+["11:00","move","마쓰야마공항 도착","松山空港","리무진 버스로 도고온센까지 약 40분. 숙소에 짐부터 맡기세요."],
+["12:30","food","도고 맥주관","道後麦酒館","도고온센 본관 바로 앞. 도고 맥주와 자코텐(생선 어묵 튀김), 도미 요리로 첫 끼.","","道後麦酒館"],
+["14:00","spot","도고 하이카라 거리","道後ハイカラ通り","본관까지 이어진 지붕 덮인 상점가. 봇짱 당고와 귤 주스를 맛보며 걷기 좋습니다.","","道後ハイカラ通り"],
+["15:00","spot","이시테지","石手寺","시코쿠 88개소 순례길의 51번 절. 도고에서 걸어서 약 20분, 버스도 있습니다.","","石手寺 松山"],
+["16:30","spot","봇짱 가라쿠리 시계·도고공원","坊っちゃんカラクリ時計","정시마다 소설 《도련님》 인물들이 나오는 시계. 바로 옆 도고공원은 옛 성터 산책길입니다.","","坊っちゃんカラクリ時計"],
+["18:00","stay","료칸 저녁 식사","","도고 료칸은 대부분 가이세키 저녁이 포함됩니다. 포함되지 않았다면 하이카라 거리 식당을 이용하세요."],
+["20:00","spot","도고온센 본관 입욕","道後温泉本館","1894년에 지은 목조 공중목욕탕. 밤 조명이 아름답습니다. 붐비면 옆 별관 아스카노유를 이용하세요.","수건은 챙기거나 현장에서 빌립니다.","道後温泉本館"]
+]},
+{id:"day2",title:"마쓰야마성과 시내 한 바퀴",lead:"노면전차로 오카이도까지 가서 성에 오르고, 오후에는 시내 명소와 상점가를 돕니다.",items:[
+["09:00","move","노면전차로 오카이도","大街道","도고온센역에서 약 10분. 오카이도 상점가 끝에 로프웨이 승강장이 있습니다."],
+["09:30","spot","마쓰야마성","松山城","에도 시대 천수각이 남아 있는 12개 성 중 하나. 로프웨이나 1인용 리프트로 올라가면 시내와 세토 내해가 한눈에 보입니다.","천수각까지 오르막을 걸으니 편한 신발 필수.","松山城"],
+["12:30","food","나베야키 우동 아사히","鍋焼きうどん アサヒ","알루미늄 냄비에 끓여 내는 달큰한 마쓰야마식 나베야키 우동 노포. 점심 위주로 일찍 닫습니다.","","鍋焼きうどん アサヒ 松山"],
+["14:00","spot","반스이소","萬翠荘","1922년 옛 영주 가문이 지은 프랑스풍 저택. 영화 촬영지로도 알려져 있습니다.","월요일 휴관","萬翠荘"],
+["15:00","spot","언덕 위의 구름 뮤지엄","坂の上の雲ミュージアム","안도 다다오가 설계한 삼각형 건물. 소설 《언덕 위의 구름》과 마쓰야마 출신 인물을 다룹니다.","월요일 휴관","坂の上の雲ミュージアム"],
+["16:30","spot","오카이도·긴텐가이 상점가","大街道・銀天街","기념품 쇼핑. 저녁에는 이요테쓰 다카시마야 옥상 대관람차 '쿠루린'에서 야경을 봅니다.","","大街道商店街"],
+["18:30","food","고시키 소면 '고시키'","五志喜","다섯 빛깔 소면과 도미밥, 향토 요리를 내는 노포. 산반초에 있습니다.","","五志喜 本店 松山"]
+]},
+{id:"day3",title:"오즈 성하마을과 바다 앞 시모나다역",lead:"기차로 남서쪽 오즈에 가서 옛 거리를 걷고, 돌아오는 길에 시모나다역에서 해 지는 바다를 봅니다.",items:[
+["09:00","move","JR 마쓰야마역 → 이요오즈역","JR予讃線","특급으로 약 35분. 역에서 성하마을까지는 걸어서 20분 남짓."],
+["10:00","spot","오즈성","大洲城","옛 도면대로 나무로 되살린 4층 천수각. 히지카와강 위에 선 모습이 좋습니다.","","大洲城"],
+["11:30","spot","가류산장","臥龍山荘","강가 절벽 위에 지은 메이지 시대 별장과 정원. 오즈에서 가장 아름다운 곳으로 꼽힙니다.","","臥龍山荘"],
+["12:30","food","오즈 마치노에키 아사모야","大洲まちの駅 あさもや","성하마을 입구의 관광 안내소 겸 식당. 오즈 향토 음식과 지역 특산품을 함께 봅니다.","","大洲まちの駅あさもや"],
+["14:00","spot","오하나한 거리 산책","おはなはん通り","흰 벽과 나무 격자 창이 이어진 옛 상가 거리. 오래된 찻집에서 쉬어 가세요.","","おはなはん通り 大洲"],
+["16:00","spot","시모나다역","下灘駅","플랫폼 바로 앞이 바다인 무인역. 일몰 무렵이 가장 아름답고 사람도 많습니다.","돌아가는 열차가 드물어 출발 전에 왕복 시간표를 꼭 확인하세요.","下灘駅"],
+["19:30","food","도미밥 가도야","鯛めし かどや 大街道店","날 도미회를 양념 날달걀 간장에 버무려 밥에 얹는 우와지마식 도미밥. 마쓰야마로 돌아와 저녁으로.","","鯛めし かどや 大街道店"]
+]},
+{id:"day4",title:"아침 온천과 기념품, 귀국",lead:"이른 아침 온천을 한 번 더 하고, 기념품을 산 뒤 공항으로 갑니다.",items:[
+["07:00","spot","아스카노유 아침 입욕","道後温泉別館 飛鳥乃湯泉","아스카 시대 양식으로 지은 별관. 본관과 다른 분위기로 마지막 온천을 즐깁니다.","","飛鳥乃湯泉"],
+["09:30","food","10 팩토리 도고점","10 FACTORY 道後店","에히메 귤 품종별로 짠 주스와 귤 디저트 가게. 아침 겸 간식으로.","","10 FACTORY 道後店"],
+["10:30","spot","하이카라 거리 기념품","道後ハイカラ通り","이치로쿠 타르트, 봇짱 당고, 귤 젤리를 마지막으로 삽니다.","","道後ハイカラ通り"],
+["11:30","move","체크아웃 후 공항","松山空港","리무진 버스로 약 40분. 출발 2시간 전 도착 기준."],
+["13:00","food","공항에서 귤 주스 한 잔","松山空港","공항 기념품점의 '수도꼭지에서 나오는 귤 주스'가 명물입니다. 탑승 전 마지막 한 잔.","","松山空港"]
+]}
+];
+const K={spot:"명소",food:"식당",move:"이동",stay:"숙소"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const map=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+document.getElementById("days").innerHTML=D.map((d,i)=>`<section class="day band" id="${d.id}"><div class="wrap">
+<span class="dn">${i+1}일 차</span><h2>${esc(d.title)}</h2><p class="lead">${esc(d.lead)}</p>
+<ol>${d.items.map(([t,k,n,jp,desc,tip,q])=>`<li><span class="t">${t}</span><div class="c k-${k}">
+<span class="tag">${K[k]}</span><b>${esc(n)}</b>${jp?`<span class="jp">${esc(jp)}</span>`:""}
+<p>${esc(desc)}</p>${tip?`<p class="tip">${esc(tip)}</p>`:""}${q?`<a class="map" href="${map(q)}" target="_blank" rel="noopener">지도에서 보기 ›</a>`:""}
+</div></li>`).join("")}</ol></div></section>`).join("");
+
+const links=[...document.querySelectorAll("#nav a")];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>{const on=a.hash==="#"+e.target.id;a.classList.toggle("on",on);if(on)a.scrollIntoView({block:"nearest",inline:"nearest"})})}},{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("section[id]").forEach(s=>io.observe(s));
+
+addEventListener("claude:export",e=>e.detail.setRows("#days",D.flatMap((d,i)=>d.items.map(([t,k,n,jp,desc,tip,q])=>({"일차":`${i+1}일 차`,"시간":t,"구분":K[k],"장소":n,"현지명":jp||"","설명":desc,"팁":tip||"","지도":q?map(q):""})))));
+}
+</script>
+</body>
+</html>
