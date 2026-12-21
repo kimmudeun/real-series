@@ -38,6 +38,8 @@ real-series/
 ├── CLAUDE.md              # Claude 작업 규칙 (폴더 관리 규칙 요약)
 ├── real-taichung/         # 리얼 타이중
 │   └── README.md          # 도서 소개, 콘텐츠 목록
+├── real-matsuyama/        # 리얼 마쓰야마
+│   └── README.md          # 도서 소개, 콘텐츠 목록
 ├── real-osaka/            # (추가 예정)
 └── real-danang/           # (추가 예정)
 ```
@@ -47,6 +49,7 @@ real-series/
 | 도서명 | 폴더 | 상태 |
 | --- | --- | --- |
 | 리얼 타이중 | [`real-taichung`](./real-taichung) | 작업 중 |
+| 리얼 마쓰야마 | [`real-matsuyama`](./real-matsuyama) | 작업 중 |
 
 ## 새 도서 추가 방법
 
