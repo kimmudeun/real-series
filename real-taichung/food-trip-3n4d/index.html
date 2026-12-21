@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>타이중 3박 4일 먹방 코스</title>
-<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고, 시간표에는 맛집과 명소의 사진, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 상단에 타이중 실시간 날씨와 대만·한국 시계가 있고 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
+<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고 장소를 누르면 지도가 그 구간으로 이동하며, 시간표에는 맛집과 명소의 사진, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 상단에 타이중 실시간 날씨와 대만·한국 시계가 있고 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -69,13 +69,28 @@ a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--
 .day h2{font-size:clamp(26px,6.5vw,36px)}
 .dsub{margin:4px 0 0;color:var(--soft);font-size:15px}
 .cols{display:grid;gap:18px}
-.mapbox{position:relative}
-.lmap{height:300px;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);z-index:0}
+.mapbox{position:sticky;top:61px;z-index:2;background:var(--bg);padding-bottom:8px}
+.lmap{height:min(36vh,300px);position:relative;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);z-index:0}
 .mnote{display:none;font-size:13px;color:var(--soft);margin:6px 2px 0}
 .mnote.show{display:block}
+.mwrap{position:relative}
+.leg{position:absolute;left:52px;right:8px;top:8px;z-index:500;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 6px 6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:14px;line-height:1.35}
+.leg b{font-weight:700}
+.leg button{flex:none;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
+.st.pin{cursor:pointer;border-radius:14px;scroll-margin-top:calc(61px + min(36vh,300px) + 24px)}
+.st.pin:hover .body h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.st.pin.on{background:var(--card)}
+.st.pin.on::before{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--c)}
+.pinicon span{transition:transform .2s}
+.pinicon.on{z-index:1000!important}
+.pinicon.prev{z-index:900!important}
+.pinicon.on span{transform:rotate(-45deg) scale(1.3)}
+.pinicon.dim{opacity:.45}
+@media(prefers-reduced-motion:reduce){.pinicon span{transition:none}}
 @media(min-width:900px){
+ .st.pin{scroll-margin-top:90px}
  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
- .mapbox{order:2;position:sticky;top:76px}
+ .mapbox{order:2;top:76px;padding-bottom:0}
  .lmap{height:calc(100vh - 110px);max-height:680px}
 }
 ol.tl{list-style:none;margin:0;padding:0;position:relative}
@@ -100,7 +115,6 @@ figure{margin:10px 0 0}
 figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--card)}
 figcaption{margin-top:4px;font-size:13px;color:var(--soft)}
 figcaption a{color:inherit}
-.pop{display:block;width:180px;height:120px;object-fit:cover;border-radius:8px;margin-bottom:6px}
 .links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .links a,.links button{display:inline-flex;align-items:center;min-height:36px;font:700 14px "Noto Sans KR",sans-serif;color:var(--spot);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
 .links a:hover,.links button:hover{text-decoration:underline}
@@ -282,11 +296,11 @@ document.getElementById("days").innerHTML=D.map((d,i)=>{let n=0;return `
 <section class="day band" id="day${i+1}"><div class="wrap">
  <div class="dhead"><div class="dnum">DAY<b>${i+1}</b></div><div><h2>${esc(d.t)}</h2><p class="dsub">${esc(d.s)}</p></div></div>
  <div class="cols">
-  <div class="mapbox"><div class="lmap" id="map${i}" role="region" aria-label="Day ${i+1} 동선 지도"></div><p class="mnote" id="note${i}">지도 배경을 불러오지 못했어요. 번호 핀과 동선만 표시돼요.</p></div>
+  <div class="mapbox"><div class="mwrap"><div class="lmap" id="map${i}" role="region" aria-label="Day ${i+1} 동선 지도"></div><div class="leg" id="leg${i}"><span>장소를 누르면 그 구간 동선을 보여 줘요</span></div></div><p class="mnote" id="note${i}">지도 배경을 불러오지 못했어요. 번호 핀과 동선만 표시돼요.</p></div>
   <ol class="tl">${d.steps.map(s=>{
    if(s.k==="move")return `<li class="st move"><time>${s.t}</time><div class="body"><span class="kind">${K[s.k]}</span><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p></div></li>`;
    const num=s.at?++n:0;
-   return `<li class="st ${s.k}${num?" pin":""}"${num?` data-n="${num}"`:""}><time>${s.t}</time><div class="body"><span class="kind">${K[s.k]}</span><h3>${esc(s.n)}${s.zh?`<small lang="zh-Hant">${esc(s.zh)}</small>`:""}</h3>${s.img?fig(s.img):""}<p>${esc(s.d)}</p>${s.eat?`<ul class="eat">${s.eat.map(([m,p,x])=>`<li><span>${esc(m)}</span><b>${esc(p)}${x?`<small>${esc(x)}</small>`:""}</b></li>`).join("")}</ul>`:""}<div class="links">${num?`<button type="button" data-day="${i}" data-pin="${num-1}">지도에서 보기</button>`:""}<a href="${gmap(s.q)}" target="_blank" rel="noopener">구글 지도 길찾기 ›</a></div></div></li>`;
+   return `<li class="st ${s.k}${num?" pin":""}"${num?` data-n="${num}" data-day="${i}" data-pin="${num-1}"`:""}><time>${s.t}</time><div class="body"><span class="kind">${K[s.k]}</span><h3>${esc(s.n)}${s.zh?`<small lang="zh-Hant">${esc(s.zh)}</small>`:""}</h3>${s.img?fig(s.img):""}<p>${esc(s.d)}</p>${s.eat?`<ul class="eat">${s.eat.map(([m,p,x])=>`<li><span>${esc(m)}</span><b>${esc(p)}${x?`<small>${esc(x)}</small>`:""}</b></li>`).join("")}</ul>`:""}<div class="links">${num?`<button type="button" class="go">지도에서 보기</button>`:""}<a href="${gmap(s.q)}" target="_blank" rel="noopener">구글 지도 길찾기 ›</a></div></div></li>`;
   }).join("")}</ol>
  </div>
 </div></section>`}).join("");
@@ -299,23 +313,52 @@ if(window.L){
   const m=L.map("map"+i,{scrollWheelZoom:false,tap:true});
   const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'}).addTo(m);
   let warned=false;tiles.on("tileerror",()=>{if(!warned){warned=true;document.getElementById("note"+i).classList.add("show")}});
-  L.polyline(pts.map(s=>s.at),{color:"#c62a1f",weight:3,opacity:.8,dashArray:"6 8"}).addTo(m);
+  L.polyline(pts.map(s=>s.at),{color:"#c62a1f",weight:3,opacity:.55,dashArray:"6 8"}).addTo(m);
   marks[i]=pts.map((s,j)=>L.marker(s.at,{title:s.n,icon:L.divIcon({className:"pinicon",iconSize:[28,28],iconAnchor:[14,28],popupAnchor:[0,-26],html:`<span style="background:${COL[s.k]}"><i>${j+1}</i></span>`})})
-   .bindPopup(`${s.img?`<img class="pop" src="images/${s.img}.jpg" alt="">`:""}<b>${j+1}. ${esc(s.n)}</b><br>${esc(s.t)} · ${K[s.k]}${s.zh?`<br><span lang="zh-Hant">${esc(s.zh)}</span>`:""}`).addTo(m));
-  m.fitBounds(L.latLngBounds(pts.map(s=>s.at)),{padding:[28,28]});
+  .addTo(m).on("click",()=>pick(i,j,true)));
+  m.fitBounds(L.latLngBounds(pts.map(s=>s.at)),{padding:[28,28],paddingTopLeft:[28,64]});
   maps[i]=m;
  });
  const ro=new ResizeObserver(()=>maps.forEach(m=>m.invalidateSize()));
  document.querySelectorAll(".lmap").forEach(el=>ro.observe(el));
 }else{
+ document.querySelectorAll(".leg").forEach(el=>el.hidden=true);
  document.querySelectorAll(".mnote").forEach(el=>{el.textContent="지도를 불러오지 못했어요. 각 장소의 구글 지도 링크를 이용하세요.";el.classList.add("show")});
 }
+/* 장소 선택: 지도를 그 장소로 옮기고, 이전 장소에서 오는 구간을 강조 */
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hl=[],cur=[];
+const km=(a,b)=>{const d=L.latLng(a).distanceTo(b)/1000;return d<1?Math.round(d*1000)+"m":d.toFixed(d<10?1:0)+"km"};
+function pick(i,j,fromMap){
+ if(!maps[i])return;
+ const m=maps[i],pts=D[i].steps.filter(s=>s.at),p=pts[j],prev=pts[j-1];
+ cur[i]=j;
+ document.querySelectorAll(`#day${i+1} .st.pin`).forEach(li=>li.classList.toggle("on",+li.dataset.pin===j));
+ marks[i].forEach((mk,k)=>{const el=mk.getElement();if(!el)return;el.classList.toggle("on",k===j);el.classList.toggle("dim",k!==j&&k!==j-1);el.classList.toggle("prev",k===j-1)});
+ if(hl[i])m.removeLayer(hl[i]);
+ hl[i]=prev?L.polyline([prev.at,p.at],{color:"#c62a1f",weight:6,opacity:.95,lineCap:"round"}).addTo(m):null;
+ const anim={animate:!RM,duration:.6};
+ if(prev)m.flyToBounds(L.latLngBounds([prev.at,p.at]),{...anim,padding:[48,48],paddingTopLeft:[48,80],maxZoom:16});
+ else m.flyTo(p.at,16,anim);
+ const leg=document.getElementById("leg"+i);
+ leg.innerHTML=`<span>${prev?`${j}. ${esc(prev.n)} → <b>${j+1}. ${esc(p.n)}</b> · 직선 ${km(prev.at,p.at)}`:`<b>1. ${esc(p.n)}</b> · 오늘의 출발점`}</span><button type="button" data-all="${i}">전체 동선</button>`;
+ if(fromMap){const li=document.querySelector(`#day${i+1} .st.pin[data-pin="${j}"]`);li&&li.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}
+ else{const r=document.getElementById("map"+i).getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)document.getElementById("map"+i).scrollIntoView({block:"center"})}
+}
+function all(i){
+ const m=maps[i],pts=D[i].steps.filter(s=>s.at);cur[i]=-1;
+ if(hl[i]){m.removeLayer(hl[i]);hl[i]=null}
+ marks[i].forEach(mk=>{const el=mk.getElement();el&&el.classList.remove("on","dim","prev")});
+ document.querySelectorAll(`#day${i+1} .st.pin`).forEach(li=>li.classList.remove("on"));
+ m.flyToBounds(L.latLngBounds(pts.map(s=>s.at)),{animate:!RM,duration:.6,padding:[28,28],paddingTopLeft:[28,64]});
+ document.getElementById("leg"+i).innerHTML="<span>장소를 누르면 그 구간 동선을 보여 줘요</span>";
+}
 document.getElementById("days").addEventListener("click",e=>{
- const b=e.target.closest("button[data-day]");if(!b||!maps.length)return;
- const i=+b.dataset.day,mk=marks[i][+b.dataset.pin];
- maps[i].setView(mk.getLatLng(),16);mk.openPopup();
- const box=document.getElementById("map"+i),r=box.getBoundingClientRect();
- if(r.top<60||r.bottom>innerHeight)box.scrollIntoView({block:"center"});
+ if(!maps.length)return;
+ const a=e.target.closest("[data-all]");if(a){all(+a.dataset.all);return}
+ if(e.target.closest("a"))return;
+ const li=e.target.closest(".st.pin");if(!li)return;
+ pick(+li.dataset.day,+li.dataset.pin,false);
 });
 
 /* 먹킷리스트 */
