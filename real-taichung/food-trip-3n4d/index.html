@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>타이중 3박 4일 먹방 코스</title>
-<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고, 시간표에는 맛집과 명소의 사진, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
+<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고, 시간표에는 맛집과 명소의 사진, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 상단에 타이중 실시간 날씨와 대만·한국 시계가 있고 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -41,6 +41,13 @@ h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;lin
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
 .facts li{background:var(--deep);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
 
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+.now>div{background:var(--deep);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.now .wx{grid-column:1/-1}
+@media(min-width:620px){.now{grid-template-columns:1.4fr 1fr 1fr}.now .wx{grid-column:auto}}
+.now .lab{font-size:13px;color:#ffd9d3;font-weight:500}
+.now .big{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.now .sm{font-size:13px;color:#ffd9d3}
 /* nav */
 nav{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px))}
@@ -154,6 +161,11 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
     </svg>
     <h1>타이중 3박 4일<br>먹방 코스</h1>
     <p>야시장에서 시작해 버블티 원조집, 시장 노포, 일월담 차예단까지. 하루 다섯 끼 같은 동선에 꼭 봐야 할 명소를 사이사이 넣었어요. 날짜마다 지도에 동선을 그려 두었어요.</p>
+    <div class="now" aria-live="off">
+      <div class="wx" id="wx"><span class="lab">타이중 지금 날씨 <span id="wxU"></span></span><b class="big" id="wxT">--°</b><span id="wxD">날씨를 불러오는 중…</span><span class="sm" id="wxM"></span></div>
+      <div class="clk"><span class="lab">대만 시간</span><b class="big" id="twT">--:--</b><span id="twD"></span><span class="sm">한국보다 1시간 느려요</span></div>
+      <div class="clk"><span class="lab">한국 시간</span><b class="big" id="krT">--:--</b><span id="krD"></span><span class="sm">대만보다 1시간 빨라요</span></div>
+    </div>
     <ul class="facts"><li>3박 4일</li><li>야시장 2곳</li><li>명소 8곳</li><li>일월담 당일치기</li><li>가격은 대만 달러(NT$)</li></ul>
   </div>
 </header>
@@ -192,7 +204,7 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
   </div>
 </section>
 
-<footer class="band"><div class="wrap">리얼 타이중 · 먹방 3박 4일 코스. 가게 정보, 가격, 운영 시간은 현지 사정에 따라 바뀔 수 있어요. 지도 데이터 © OpenStreetMap 기여자. 사진은 위키미디어 공용의 자유 라이선스 사진이며, 사진마다 작가와 라이선스를 적었어요.</div></footer>
+<footer class="band"><div class="wrap">리얼 타이중 · 먹방 3박 4일 코스. 가게 정보, 가격, 운영 시간은 현지 사정에 따라 바뀔 수 있어요. 지도 데이터 © OpenStreetMap 기여자. 날씨 Open-Meteo. 사진은 위키미디어 공용의 자유 라이선스 사진이며, 사진마다 작가와 라이선스를 적었어요.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -323,6 +335,31 @@ upd();
 
 addEventListener("claude:export",e=>e.detail.setRows("#list",B.map(([id,n,w])=>({"메뉴":n,"장소":w,"먹음":document.getElementById(id).checked?"예":"아니요"}))));
 
+
+/* 대만·한국 시각 (매초 갱신) */
+const fmt=(tz,o)=>new Intl.DateTimeFormat("ko-KR",{timeZone:tz,...o});
+const T={tw:["Asia/Taipei"],kr:["Asia/Seoul"]};
+const tick=()=>{const d=new Date();for(const[k,[tz]]of Object.entries(T)){
+ document.getElementById(k+"T").textContent=fmt(tz,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(d);
+ document.getElementById(k+"D").textContent=fmt(tz,{month:"long",day:"numeric",weekday:"short"}).format(d)}};
+tick();setInterval(tick,1000);
+
+/* 타이중 현재 날씨: Open-Meteo (무료, 키 없음), 15분마다 갱신 */
+const WX={0:"맑음",1:"대체로 맑음",2:"구름 조금",3:"흐림",45:"안개",48:"서리 안개",51:"약한 이슬비",53:"이슬비",55:"강한 이슬비",56:"어는 이슬비",57:"어는 이슬비",61:"약한 비",63:"비",65:"강한 비",66:"어는 비",67:"어는 비",71:"약한 눈",73:"눈",75:"강한 눈",77:"싸락눈",80:"약한 소나기",81:"소나기",82:"강한 소나기",85:"눈 소나기",86:"강한 눈 소나기",95:"뇌우",96:"우박 동반 뇌우",99:"우박 동반 뇌우"};
+const WXURL="https://api.open-meteo.com/v1/forecast?latitude=24.1477&longitude=120.6736&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1";
+const $=id=>document.getElementById(id);
+const loadWx=async()=>{try{
+ const r=await fetch(WXURL,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+ const j=await r.json(),c=j.current,dl=j.daily,R=v=>Math.round(Number(v));
+ $("wxT").textContent=R(c.temperature_2m)+"°C";
+ $("wxD").textContent=(WX[c.weather_code]||"날씨 정보")+" · 체감 "+R(c.apparent_temperature)+"° · 습도 "+R(c.relative_humidity_2m)+"%";
+ $("wxM").textContent="오늘 최고 "+R(dl.temperature_2m_max[0])+"° / 최저 "+R(dl.temperature_2m_min[0])+"° · 강수 확률 "+R(dl.precipitation_probability_max[0])+"%";
+ $("wxU").textContent="· 한국 시각 "+fmt("Asia/Seoul",{hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" 갱신";
+}catch(e){
+ $("wxT").textContent="--°";$("wxD").textContent="지금은 날씨를 불러올 수 없어요.";$("wxM").textContent="잠시 뒤 다시 시도해요.";
+}};
+loadWx();setInterval(loadWx,15*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
 /* 등불 */
 const g=document.getElementById("lanterns"),lp=[[30,32],[95,52],[160,50],[230,36],[300,30],[365,30]];
 g.innerHTML=lp.map(([x,y],i)=>{const s=i%2?0.85:1,yy=y+10*s;return `<g transform="translate(${x} ${yy}) scale(${s})">
