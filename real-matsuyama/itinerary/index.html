@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마쓰야마 3박 4일 일정</title>
-<meta name="claude:search" content="일본 에히메현 마쓰야마 3박 4일 기본 여행 코스를 날짜별 동선 지도와 타임라인으로 보여 주는 반응형 웹 페이지. 도고온센, 마쓰야마성, 오즈, 시모나다역 같은 명소와 식당을 번호 핀으로 지도에 찍고, 장소를 누르면 그 구간 동선이 강조된다. 식당마다 메뉴 가격을 엔화로 적었고, 귤색 머리 띠와 성과 바다 일러스트가 있는 여행 가이드북 같은 일정표.">
+<meta name="claude:search" content="일본 에히메현 마쓰야마 3박 4일 기본 여행 코스를 날짜별 동선 지도와 타임라인으로 보여 주는 반응형 웹 페이지. 도고온센, 마쓰야마성, 오즈, 시모나다역 같은 명소와 식당을 번호 핀으로 지도에 찍고, 장소를 누르면 그 구간 동선이 강조된다. 식당마다 메뉴 가격을 엔화로 적었고, 머리 부분에 마쓰야마 실시간 날씨와 일본·한국 현재 시각을 보여 준다. 귤색 머리 띠와 성과 바다 일러스트가 있는 여행 가이드북 같은 일정표.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -30,8 +30,18 @@ header p{margin:8px 0 0;font-size:17px;max-width:34em}
 header svg{display:block;width:100%;height:auto;border-radius:18px}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .facts li{background:#fff6ec;color:#3a1c00;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
+.now>div{background:#fff6ec;color:#2a1300;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}
+.now .wx{grid-column:1/-1}
+@media(min-width:560px){.now{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}.now .wx{grid-column:auto}}
+.lab{font-size:13px;font-weight:700;color:#7a3d00}
+.big{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.sm{font-size:13px;color:#5c3a17}
+#wxT:empty{display:none}
+#wxR{align-self:flex-start;margin-top:8px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--or);color:#2a1300;font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+#wxR[hidden]{display:none}
 nav{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:8px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav .scroll{position:relative;display:flex;gap:8px;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
 nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--or2);text-decoration:none;font-weight:700;font-size:15px}
 nav a.on{background:var(--or);color:#2a1300}
 a:focus-visible,button:focus-visible,li[tabindex]:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
@@ -42,10 +52,10 @@ section h2{font-size:clamp(30px,6vw,40px);margin-top:4px}
 .lead{color:var(--mute);margin:10px 0 0;max-width:40em}
 .cols{display:grid;gap:20px;margin-top:20px}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.mapbox{position:sticky;top:76px}}
-.mwrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.mwrap{position:relative;isolation:isolate;transform:translateZ(0);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .lmap{height:clamp(260px,52vw,440px);background:var(--or2)}
-@media(min-width:900px){.lmap{height:calc(100vh - 140px);max-height:620px}}
-@media(max-width:899px){.mapbox{position:sticky;top:65px;z-index:600;background:var(--bg);padding-bottom:8px}.lmap{height:min(38vh,320px)}ol>li.pin{scroll-margin-top:calc(min(38vh,320px) + 100px)}}
+@media(min-width:900px){.lmap{height:calc(100vh - 140px);height:calc(100svh - 140px);max-height:620px}}
+@media(max-width:899px){.mapbox{position:sticky;top:65px;z-index:600;background:var(--bg);padding-bottom:8px}.lmap{height:min(38vh,320px);height:min(38svh,320px)}ol>li.pin{scroll-margin-top:calc(min(38svh,320px) + 100px)}}
 .leg{position:absolute;left:8px;right:8px;top:8px;z-index:500;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:12px;padding:6px 6px 6px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .leg span{min-width:0}
 .leg button{flex:none;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--or);color:#2a1300;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
@@ -104,6 +114,12 @@ footer a{color:var(--sea)}
    <h1>마쓰야마 3박 4일</h1>
    <p>도고온센에서 자고, 마쓰야마성에 오르고, 바다 앞 간이역에서 해 지는 걸 보는 기본 코스입니다. 날짜마다 동선 지도와 식당 가격(엔)을 함께 보여 줍니다.</p>
    <ul class="facts"><li>에히메현 · 시코쿠</li><li>숙소 도고온센 3박</li><li>시내 이동은 노면전차</li></ul>
+   <div class="now" aria-live="off">
+    <div class="wx"><span class="lab">마쓰야마 지금 날씨 <span id="wxU"></span></span><b class="big" id="wxT"></b><span id="wxD">날씨를 불러오는 중…</span><span class="sm" id="wxM"></span><button type="button" id="wxR" hidden>다시 시도</button></div>
+    <div><span class="lab">마쓰야마 현지 시각</span><b class="big" id="jpT">--:--:--</b><span class="sm" id="jpD"></span></div>
+    <div><span class="lab">한국 현지 시각</span><b class="big" id="krT">--:--:--</b><span class="sm" id="krD"></span></div>
+   </div>
+   <p class="sm" style="font-size:13px;margin-top:6px">일본과 한국은 시차가 없습니다(둘 다 UTC+9).</p>
   </div>
   <svg viewBox="0 0 400 190" role="img" aria-label="바다 위 언덕에 선 마쓰야마성과 귤">
    <defs>
@@ -276,8 +292,45 @@ days.addEventListener("keydown",e=>{const li=e.target.closest&&e.target.closest(
 
 /* 위 메뉴: 지금 보는 날짜 표시 */
 const links=[...document.querySelectorAll("#nav a")];
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(a=>{const on=a.hash==="#"+e.target.id;a.classList.toggle("on",on);if(on)a.scrollIntoView({block:"nearest",inline:"nearest"})})},{rootMargin:"-40% 0px -55% 0px"});
+/* 메뉴 줄만 옆으로 옮기고 페이지 스크롤은 건드리지 않음(날짜가 바뀔 때 버벅임 방지) */
+const navBox=document.getElementById("nav");let curNav="";
+const setNav=id=>{if(id===curNav)return;curNav=id;let a0=null;
+ links.forEach(a=>{const on=a.hash==="#"+id;a.classList.toggle("on",on);if(on)a0=a});
+ if(a0){const l=a0.offsetLeft-navBox.offsetLeft,w=navBox.clientWidth;
+  if(l<navBox.scrollLeft||l+a0.offsetWidth>navBox.scrollLeft+w)navBox.scrollLeft=Math.max(0,l-16)}};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)setNav(e.target.id)},{rootMargin:"-40% 0px -55% 0px"});
 document.querySelectorAll("section[id]").forEach(s=>io.observe(s));
+
+/* 현지 시각: 1초마다 */
+const $=id=>document.getElementById(id);
+const fmt=(tz,o)=>new Intl.DateTimeFormat("ko-KR",{timeZone:tz,...o});
+const T={jp:"Asia/Tokyo",kr:"Asia/Seoul"};
+const tick=()=>{const d=new Date();for(const k in T){
+ $(k+"T").textContent=fmt(T[k],{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(d);
+ $(k+"D").textContent=fmt(T[k],{month:"long",day:"numeric",weekday:"short"}).format(d)}};
+tick();setInterval(tick,1000);
+
+/* 날씨: Open-Meteo(키 없이 무료), 15분마다 갱신, 실패하면 점점 늦게 다시 시도 */
+const WXURL="https://api.open-meteo.com/v1/forecast?latitude=33.8392&longitude=132.7657&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=1";
+const WX={0:"맑음",1:"대체로 맑음",2:"구름 조금",3:"흐림",45:"안개",48:"서리 안개",51:"약한 이슬비",53:"이슬비",55:"강한 이슬비",56:"어는 이슬비",57:"어는 이슬비",61:"약한 비",63:"비",65:"강한 비",66:"어는 비",67:"어는 비",71:"약한 눈",73:"눈",75:"강한 눈",77:"싸락눈",80:"약한 소나기",81:"소나기",82:"강한 소나기",85:"눈 소나기",86:"강한 눈 소나기",95:"뇌우",96:"우박을 동반한 뇌우",99:"강한 우박 뇌우"};
+const R=v=>Math.round(+v);
+let wxTry=0,wxTimer=0,wxBusy=false;
+const loadWx=async()=>{if(wxBusy)return;wxBusy=true;clearTimeout(wxTimer);try{
+ const r=await fetch(WXURL,{cache:"no-store"});if(!r.ok)throw 0;
+ const j=await r.json(),c=j.current,dl=j.daily;
+ $("wxT").textContent=R(c.temperature_2m)+"°C";
+ $("wxD").textContent=(WX[c.weather_code]||"날씨 정보")+" · 체감 "+R(c.apparent_temperature)+"° · 습도 "+R(c.relative_humidity_2m)+"%";
+ $("wxM").textContent="오늘 최고 "+R(dl.temperature_2m_max[0])+"° / 최저 "+R(dl.temperature_2m_min[0])+"° · 강수 확률 "+R(dl.precipitation_probability_max[0])+"%";
+ $("wxU").textContent="· "+fmt("Asia/Tokyo",{hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" 갱신";
+ $("wxR").hidden=true;wxTry=0;wxTimer=setTimeout(loadWx,15*60*1000);
+}catch(e){
+ wxTry++;
+ if(!$("wxT").textContent){$("wxD").textContent="지금은 날씨를 불러올 수 없어요.";$("wxM").textContent="자동으로 다시 시도하고 있어요.";$("wxR").hidden=false}
+ wxTimer=setTimeout(loadWx,Math.min(60000,5000*2**(wxTry-1)));
+}finally{wxBusy=false}};
+$("wxR").addEventListener("click",()=>{$("wxD").textContent="날씨를 불러오는 중…";$("wxM").textContent="";wxTry=0;loadWx()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();loadWx()}});
+loadWx();
 
 addEventListener("claude:export",e=>e.detail.setRows("#days",D.flatMap((d,i)=>d.items.map(s=>({"일차":`${i+1}일 차`,"시간":s.t,"구분":K[s.k],"장소":s.n,"현지명":s.jp||"","설명":s.d,"메뉴 가격(엔)":(s.eat||[]).map(([m,p])=>`${m} ${p}`).join(" / "),"팁":s.tip||"","지도":s.q?gmap(s.q):""})))));
 }
