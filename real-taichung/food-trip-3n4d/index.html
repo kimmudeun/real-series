@@ -46,9 +46,11 @@ h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;lin
 .now .wx{grid-column:1/-1}
 @media(min-width:620px){.now{grid-template-columns:1.4fr 1fr 1fr}.now .wx{grid-column:auto}}
 .now .lab{font-size:13px;color:#ffd9d3;font-weight:500}
-.now .big{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.now .big{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(22px,5.5vw,28px);line-height:1.15;font-variant-numeric:tabular-nums;color:#fff}
 .now .sm{font-size:13px;color:#ffd9d3}
 #wxT:empty{display:none}
+#wxR{align-self:flex-start;margin-top:8px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:var(--deep);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+#wxR[hidden]{display:none}
 .wx #wxT:empty~#wxD{margin-top:6px}
 /* nav */
 nav{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -164,7 +166,7 @@ footer{padding-bottom:40px;color:var(--soft);font-size:13px}
     <h1>타이중 3박 4일<br>먹방 코스</h1>
     <p>야시장에서 시작해 버블티 원조집, 시장 노포, 일월담 차예단까지. 하루 다섯 끼 같은 동선에 꼭 봐야 할 명소를 사이사이 넣었어요. 날짜마다 지도에 동선을 그려 두었어요.</p>
     <div class="now" aria-live="off">
-      <div class="wx" id="wx"><span class="lab">타이중 지금 날씨 <span id="wxU"></span></span><b class="big" id="wxT"></b><span id="wxD">날씨를 불러오는 중…</span><span class="sm" id="wxM"></span></div>
+      <div class="wx" id="wx"><span class="lab">타이중 지금 날씨 <span id="wxU"></span></span><b class="big" id="wxT"></b><span id="wxD">날씨를 불러오는 중…</span><span class="sm" id="wxM"></span><button type="button" id="wxR" hidden>다시 시도</button></div>
       <div class="clk"><span class="lab">대만 시간</span><b class="big" id="twT">--:--</b><span id="twD"></span><span class="sm">한국보다 1시간 느려요</span></div>
       <div class="clk"><span class="lab">한국 시간</span><b class="big" id="krT">--:--</b><span id="krD"></span><span class="sm">대만보다 1시간 빨라요</span></div>
     </div>
@@ -350,17 +352,23 @@ tick();setInterval(tick,1000);
 const WX={0:"맑음",1:"대체로 맑음",2:"구름 조금",3:"흐림",45:"안개",48:"서리 안개",51:"약한 이슬비",53:"이슬비",55:"강한 이슬비",56:"어는 이슬비",57:"어는 이슬비",61:"약한 비",63:"비",65:"강한 비",66:"어는 비",67:"어는 비",71:"약한 눈",73:"눈",75:"강한 눈",77:"싸락눈",80:"약한 소나기",81:"소나기",82:"강한 소나기",85:"눈 소나기",86:"강한 눈 소나기",95:"뇌우",96:"우박 동반 뇌우",99:"우박 동반 뇌우"};
 const WXURL="https://api.open-meteo.com/v1/forecast?latitude=24.1477&longitude=120.6736&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1";
 const $=id=>document.getElementById(id);
-const loadWx=async()=>{try{
- const r=await fetch(WXURL,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+let wxTry=0,wxTimer=0,wxBusy=false;
+const loadWx=async()=>{if(wxBusy)return;wxBusy=true;clearTimeout(wxTimer);try{
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+ const r=await fetch(WXURL,{cache:"no-store",signal:ctl.signal});clearTimeout(to);if(!r.ok)throw new Error(r.status);
  const j=await r.json(),c=j.current,dl=j.daily,R=v=>Math.round(Number(v));
  $("wxT").textContent=R(c.temperature_2m)+"°C";
  $("wxD").textContent=(WX[c.weather_code]||"날씨 정보")+" · 체감 "+R(c.apparent_temperature)+"° · 습도 "+R(c.relative_humidity_2m)+"%";
  $("wxM").textContent="오늘 최고 "+R(dl.temperature_2m_max[0])+"° / 최저 "+R(dl.temperature_2m_min[0])+"° · 강수 확률 "+R(dl.precipitation_probability_max[0])+"%";
  $("wxU").textContent="· 한국 시각 "+fmt("Asia/Seoul",{hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" 갱신";
+ $("wxR").hidden=true;wxTry=0;wxTimer=setTimeout(loadWx,15*60*1000);
 }catch(e){
- $("wxT").textContent="";$("wxD").textContent="지금은 날씨를 불러올 수 없어요.";$("wxM").textContent="잠시 뒤 다시 시도해요.";
-}};
-loadWx();setInterval(loadWx,15*60*1000);
+ wxTry++;
+ if(!$("wxT").textContent){$("wxD").textContent="지금은 날씨를 불러올 수 없어요.";$("wxM").textContent="자동으로 다시 시도하고 있어요.";$("wxR").hidden=false}
+ wxTimer=setTimeout(loadWx,Math.min(60000,5000*2**(wxTry-1)));
+}finally{wxBusy=false}};
+$("wxR").addEventListener("click",()=>{$("wxD").textContent="날씨를 불러오는 중…";$("wxM").textContent="";wxTry=0;loadWx()});
+loadWx();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
 /* 등불 */
 const g=document.getElementById("lanterns"),lp=[[30,32],[95,52],[160,50],[230,36],[300,30],[365,30]];
