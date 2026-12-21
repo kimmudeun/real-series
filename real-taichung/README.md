@@ -8,12 +8,16 @@
 
 | 항목 | 위치 | 설명 |
 | --- | --- | --- |
-| 타이중 3박 4일 먹방 코스 | [`food-trip-3n4d/index.html`](./food-trip-3n4d/index.html) | 맛집·명소를 날짜별 시간표로 정리한 반응형 웹 페이지 (날짜별 동선 지도, 메뉴 가격(NT$), 먹킷리스트 체크 포함) |
+| 타이중 3박 4일 먹방 코스 | [`food-trip-3n4d/index.html`](./food-trip-3n4d/index.html) | 맛집·명소를 날짜별 시간표로 정리한 반응형 웹 페이지 (날짜별 동선 지도, 메뉴 가격(NT$), 장소 사진, 먹킷리스트 체크 포함) |
 
 ## 웹에서 보기
 
 - 타이중 3박 4일 먹방 코스: https://kimmudeun.github.io/real-series/real-taichung/food-trip-3n4d/
 - GitHub Pages는 `gh-pages` 브랜치를 그대로 보여 줍니다. 페이지를 고치면 `gh-pages` 브랜치에도 반영해야 웹에 나타납니다.
+
+## 사진 출처
+
+`food-trip-3n4d/images/`의 사진은 모두 위키미디어 공용(Wikimedia Commons)의 자유 라이선스(CC BY, CC BY-SA, CC0) 사진을 웹용 크기(가로 최대 900px)로 줄인 것입니다. 작가와 라이선스는 페이지의 각 사진 아래와 `index.html`의 `PH` 목록에 적었습니다. 책 지면에 쓸 때는 각 라이선스의 표기 조건을 따르거나 직접 촬영한 사진으로 바꾸세요.
 
 ## 변경 기록
 
@@ -21,3 +25,4 @@
 - 2026-12-21: 3박 4일 먹방 코스 모바일 웹 페이지(`food-trip-3n4d/`) 추가
 - 2026-12-21: 먹방 코스에 날짜별 동선 지도(Leaflet + OpenStreetMap)와 메뉴별 가격(대만 달러) 추가
 - 2026-12-21: GitHub Pages(`gh-pages` 브랜치)로 웹 공개
+- 2026-12-21: 먹방 코스에 장소·음식 사진 18장(위키미디어 공용) 추가
