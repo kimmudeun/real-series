@@ -21,6 +21,7 @@
 ## 웹에서 보기
 
 - 타이중 3박 4일 먹방 코스: https://kimmudeun.github.io/real-series/real-taichung/food-trip-3n4d/
+- 타이중 코스 만들기: https://kimmudeun.github.io/real-series/real-taichung/course-builder/
 - GitHub Pages는 `gh-pages` 브랜치를 그대로 보여 줍니다. 페이지를 고치면 `gh-pages` 브랜치에도 반영해야 웹에 나타납니다.
 
 ## 사진 출처
