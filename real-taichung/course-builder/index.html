@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타이중 코스 만들기</title>
+<meta name="claude:search" content="타이중 여행 코스를 독자가 직접 짜는 웹 페이지. START를 누르고 명소, 식당, 카페, 숍 탭에서 마음에 드는 장소를 고르면 날짜별 동선과 시간표, 지도가 자동으로 만들어지고, 순서와 날짜를 바꾸거나 복사할 수 있다. 붉은 야시장 등불 그림의 여행 일정 짜기 도구, 코스 빌더, 트립 플래너.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="start" class="view">
+  <svg id="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="등불이 걸린 타이중 야시장과 호심정 정자"></svg>
+  <div class="hero">
+    <h1>타이중 여행</h1>
+    <p>명소, 식당, 카페, 숍에서 마음에 드는 곳을 고르면 나만의 코스가 완성돼요.</p>
+    <a class="go" href="#pick">START</a>
+    <a class="resume" id="resume" href="#course" hidden>만들던 코스 이어 보기</a>
+    <a class="ready" href="https://kimmudeun.github.io/real-series/real-taichung/food-trip-3n4d/" target="_blank" rel="noopener">편집부 추천 먹방 코스 보기</a>
+  </div>
+</main>
+
+<main id="pick" class="view" hidden>
+  <header class="top"><a class="home" href="#start">타이중 여행</a><h1 tabindex="-1">어디에 가고 싶으세요?</h1></header>
+  <div class="tabs" role="tablist" aria-label="장소 종류" id="tabs"></div>
+  <div class="wrap"><div class="cards" id="cards" role="tabpanel"></div>
+  <details class="credit"><summary>사진 출처</summary><ul id="credit"></ul></details></div>
+  <div class="tray"><div class="in">
+    <div class="sum"><b id="cnt" aria-live="polite"></b><span id="cntBy"></span></div>
+    <label class="len"><span>여행 기간</span><select id="days"><option value="1">당일치기</option><option value="2">1박 2일</option><option value="3">2박 3일</option><option value="4">3박 4일</option></select></label>
+    <button type="button" id="make">코스 만들기</button>
+  </div></div>
+</main>
+
+<main id="course" class="view" hidden>
+  <header class="top"><a class="home" href="#pick">장소 더 고르기</a><h1 tabindex="-1" id="ctitle">내 타이중 코스</h1></header>
+  <div class="tabs" role="tablist" aria-label="날짜" id="dtabs"></div>
+  <div class="wrap cols">
+    <div class="mapbox"><div id="map" role="region" aria-label="동선 지도"></div><p id="mnote" hidden>지도 배경을 불러오지 못해 번호 핀과 동선만 보여요.</p></div>
+    <div><div id="plan" role="tabpanel"></div>
+      <div class="acts"><button type="button" id="copy">일정 복사</button><button type="button" id="link" hidden>링크 복사</button><button type="button" id="auto">동선 다시 정리</button><button type="button" id="reset">처음부터</button></div>
+      <p class="fine">이동 시간은 직선거리로 어림한 값이에요. 가격은 대만 달러(NT$) 대략치이고, 영업시간과 휴무일은 바뀔 수 있으니 떠나기 전에 지도 앱에서 확인하세요. 코스는 이 기기에 저장돼요.</p></div>
+  </div>
+</main>
+
+<div id="toast" role="status" hidden><span></span><button type="button" id="undo">되돌리기</button></div>
+<script src="places.js"></script>
+<script src="planner.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
