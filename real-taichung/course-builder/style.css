@@ -86,3 +86,34 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 #toast{position:fixed;z-index:1100;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);background:#1d1412;color:#fff;border:1px solid #6b5a55;border-radius:14px;padding:6px 8px 6px 16px;font-size:15px}
 #toast button{flex:none;min-height:44px;border:0;background:none;color:var(--gold);padding:0 10px}
 #toast span{padding:9px 0}
+
+.seg{display:flex;gap:6px;margin-top:12px}.seg a{display:grid;place-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--deep);color:#fff;font-weight:700;text-decoration:none}.seg a[aria-current]{background:var(--gold);color:#3a0b07}
+#course .acts .share,#money .share{background:var(--gold);color:#3a0b07;border-color:var(--gold)}
+.acts button{font-size:15px}
+.duo{display:grid;gap:0 40px;padding-bottom:96px}.duo section{margin-bottom:32px}.duo h2,dialog h2{font-size:24px;margin-bottom:12px}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font:16px "Noto Sans KR",sans-serif}
+.duo select{width:100%;min-height:46px}
+.duo label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.line button,.main,#ecancel,.plain{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--red);color:#fff}
+#ecancel,.plain{background:var(--card);color:var(--ink)}.plain{width:100%;margin-top:12px}
+.exp{display:grid;gap:14px}.exp fieldset{border:0;margin:0;padding:0}.exp legend{padding:0 0 4px;font-size:14px;color:var(--soft)}
+#ew{display:flex;flex-wrap:wrap;gap:8px}#ew label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);color:var(--ink);font-size:15px}
+#ew input{width:20px;min-height:20px;height:20px;accent-color:var(--red);margin:0}
+.duo ul{list-style:none;margin:0;padding:0}
+.ppl{display:flex;flex-wrap:wrap;gap:8px}.ppl:not(:empty){margin-bottom:12px!important}.ppl li{display:flex;align-items:center;background:var(--card);border-radius:12px;padding-left:14px;font-weight:700}
+.ppl button{width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--soft)}
+.meter{height:16px;border-radius:8px;background:var(--card);overflow:hidden;margin-top:16px}.meter i{display:block;height:100%;background:var(--gold)}.meter.over i{background:var(--red)}
+#budget dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:12px 0 0}#budget dt{color:var(--soft)}#budget dd{margin:0;text-align:right;font-weight:700}
+#budget small,.pay small{font-weight:400;color:var(--soft);font-size:13px;white-space:nowrap}.late{color:var(--warn)}
+.el li,.pay li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.el b,.el small{display:block}.el small{color:var(--soft);font-size:13px}.el strong{white-space:nowrap}
+.el span{grid-column:1/-1;display:flex;gap:6px}.el button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px}
+.el .none{display:block;color:var(--soft)}
+.pay li{background:var(--gold);color:#3a0b07}.pay strong{text-align:right}.pay small{display:block;color:#5c2a10}
+.bal li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.all{align-items:flex-start}.all p{flex-basis:100%;margin:4px 0 0}
+dialog{width:min(420px,calc(100vw - 32px));border:0;border-radius:18px;padding:22px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.6)}dialog .acts{border:0;padding:0;margin-top:16px}
+#takeit{background:var(--red);color:#fff}
+@media(min-width:900px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.all{grid-column:1/-1}}
