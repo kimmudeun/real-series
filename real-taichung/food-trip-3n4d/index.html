@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타이중 3박 4일 먹방 코스</title>
+<meta name="claude:search" content="타이중 3박 4일 먹방 여행 일정을 담은 반응형 웹 페이지. 날짜별 지도에 번호 핀과 이동 동선이 그려지고 장소를 누르면 지도가 그 구간으로 이동하며, 시간표에는 맛집과 명소의 사진, 메뉴별 대만 달러 가격, 지도 링크가 정리되어 있다. 상단에 타이중 실시간 날씨와 대만·한국 시계가 있고 가격을 합산하는 쇼핑 리스트와 먹킷리스트 체크 기능이 있는 붉은 야시장 등불 그림의 여행 가이드북 스타일 일정표.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a0f0d);
+--ink:light-dark(#1d1412,#f6ece6);
+--soft:light-dark(#6b5a55,#c9b7ae);
+--red:light-dark(#c62a1f,#8f1a14);
+--deep:light-dark(#8f1a14,#5c0f0b);
+--gold:#ffc42e;
+--card:light-dark(#fff4ec,#2a1916);
+--line:light-dark(#f0d9cc,#3d2622);
+--food:light-dark(#c62a1f,#ff7a6b);
+--spot:light-dark(#1f5fa8,#8fc1ff);
+--move:light-dark(#6b5a55,#c9b7ae);
+--price:light-dark(#8f1a14,#ffc42e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth;overflow-x:clip}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+
+/* hero */
+.hero{background:var(--red);color:#fff;padding-top:0;padding-bottom:28px}
+.hero svg{display:block;width:100%;height:auto;max-height:46vh;margin:0 auto}
+.hero h1{font-size:clamp(36px,9vw,52px);margin-top:4px}
+.hero p{margin:10px 0 0;font-size:17px;color:#ffe9e4;max-width:34em}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.facts li{background:var(--deep);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:500}
+
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:20px}
+.now>div{background:var(--deep);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.now .wx{grid-column:1/-1}
+@media(min-width:620px){.now{grid-template-columns:1.4fr 1fr 1fr}.now .wx{grid-column:auto}}
+.now .lab{font-size:13px;color:#ffd9d3;font-weight:500}
+.now .big{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(22px,5.5vw,28px);line-height:1.15;font-variant-numeric:tabular-nums;color:#fff}
+.now .sm{font-size:13px;color:#ffd9d3}
+#wxT:empty{display:none}
+#wxR{align-self:flex-start;margin-top:8px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:var(--deep);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+#wxR[hidden]{display:none}
+.wx #wxT:empty~#wxD{margin-top:6px}
+/* nav */
+nav{position:sticky;top:0;z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px))}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll a{flex:none}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px}
+nav a:hover,nav a.on{background:var(--red);color:#fff}
+a:focus-visible,button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+
+/* day */
+.day{border-bottom:8px solid var(--card)}
+.day .wrap{max-width:1180px}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:18px}
+.dnum{background:var(--red);color:#fff;font-family:"Black Han Sans",sans-serif;border-radius:16px;width:64px;height:64px;display:grid;place-items:center;font-size:15px;line-height:1.1;text-align:center}
+.dnum b{display:block;font-size:28px;font-weight:400}
+.day h2{font-size:clamp(26px,6.5vw,36px)}
+.dsub{margin:4px 0 0;color:var(--soft);font-size:15px}
+.cols{display:grid;gap:18px}
+.mapbox{position:sticky;top:61px;z-index:2;background:var(--bg);padding-bottom:8px}
+.lmap{height:min(36vh,300px);position:relative;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);z-index:0}
+.mnote{display:none;font-size:13px;color:var(--soft);margin:6px 2px 0}
+.mnote.show{display:block}
+.mwrap{position:relative}
+.leg{position:absolute;left:52px;right:8px;top:8px;z-index:500;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 6px 6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:14px;line-height:1.35}
+.leg b{font-weight:700}
+.leg button{flex:none;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 13px "Noto Sans KR",sans-serif;cursor:pointer}
+.st.pin{cursor:pointer;border-radius:14px;scroll-margin-top:calc(61px + min(36vh,300px) + 24px)}
+.st.pin:hover .body h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.st.pin.on{background:var(--card)}
+.st.pin.on::before{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--c)}
+.pinicon span{transition:transform .2s}
+.pinicon.on{z-index:1000!important}
+.pinicon.prev{z-index:900!important}
+.pinicon.on span{transform:rotate(-45deg) scale(1.3)}
+.pinicon.dim{opacity:.45}
+@media(prefers-reduced-motion:reduce){.pinicon span{transition:none}}
+@media(min-width:900px){
+ .st.pin{scroll-margin-top:90px}
+ .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+ .mapbox{order:2;top:76px;padding-bottom:0}
+ .lmap{height:calc(100vh - 110px);max-height:680px}
+}
+ol.tl{list-style:none;margin:0;padding:0;position:relative}
+ol.tl::before{content:"";position:absolute;left:62px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.st{display:grid;grid-template-columns:46px minmax(0,1fr);gap:34px;padding:10px 0;position:relative}
+.st time{font-weight:700;font-size:14px;white-space:nowrap;color:var(--soft);padding-top:2px;text-align:right}
+.st::before{content:"";position:absolute;left:54px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}
+.st.pin::before{content:attr(data-n);left:52px;top:11px;width:22px;height:22px;border:0;background:var(--c);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.st.food{--c:var(--food)}.st.spot{--c:var(--spot)}.st.move{--c:var(--move)}
+.body{padding-left:6px}
+.kind{display:inline-block;font-size:13px;font-weight:700;color:var(--c);margin-bottom:2px}
+.st h3{margin:0;font-size:18px;line-height:1.35}
+.st h3 small{font-weight:400;color:var(--soft);font-size:14px;margin-left:4px}
+.st p{margin:4px 0 0;font-size:15.5px}
+.st.move h3{font-size:16px;font-weight:500}
+.eat{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.eat li{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:8px;padding:6px 10px;font-size:14.5px}
+.eat b{font-weight:700;color:var(--price);white-space:nowrap;text-align:right}
+.eat b small{display:block;font-weight:400;color:var(--soft);font-size:13px;white-space:normal}
+.eat b{flex:none;max-width:48%}
+figure{margin:10px 0 0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:var(--card)}
+figcaption{margin-top:4px;font-size:13px;color:var(--soft)}
+figcaption a{color:inherit}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.links a,.links button{display:inline-flex;align-items:center;min-height:36px;font:700 14px "Noto Sans KR",sans-serif;color:var(--spot);text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.links a:hover,.links button:hover{text-decoration:underline}
+.leaflet-container{font:14px/1.4 "Noto Sans KR",sans-serif}
+.pinicon{background:none;border:0}
+.pinicon span{display:grid;place-items:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.pinicon i{transform:rotate(45deg);font:700 13px "Noto Sans KR",sans-serif;color:#fff;font-style:normal}
+
+.shop{border-bottom:8px solid var(--card)}
+.shop h2{font-size:clamp(28px,7vw,40px)}
+.shop .lead{margin:8px 0 0;color:var(--soft)}
+.cart{position:sticky;top:61px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;margin:16px 0 12px;background:var(--red);color:#fff;border-radius:16px;padding:10px 12px 10px 16px}
+.cart .lab{display:block;font-size:13px;color:#ffd9d3}
+.cart b{font-size:20px;font-variant-numeric:tabular-nums}
+.cart button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--deep);color:#fff;font:700 14px "Noto Sans KR",sans-serif;cursor:pointer}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr);gap:6px 16px;background:var(--card);border-radius:14px;padding:14px 16px}
+.item.in{box-shadow:inset 0 0 0 2px var(--red)}
+.item h3{margin:0;font-size:17px;line-height:1.35}
+.item h3 small{font-weight:400;color:var(--soft);font-size:14px;margin-left:4px}
+.item p{margin:2px 0 0;font-size:15px}
+.item .where{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.item .where a{color:var(--spot);font-weight:700;text-decoration:none;white-space:nowrap}
+.item .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.item .pr b{font-size:18px;color:var(--price);white-space:nowrap}
+.item .pr small{font-size:13px;color:var(--soft)}
+.qty{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.qty button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px/1 "Noto Sans KR",sans-serif;cursor:pointer}
+.qty button:disabled{opacity:.4;cursor:default}
+.qty output{min-width:2.5em;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.qty .sub{margin-right:auto;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.shop .note{margin:14px 0 0;font-size:13px;color:var(--soft)}
+@media(min-width:620px){.item{grid-template-columns:minmax(0,1fr) auto}.item .pr{display:block;text-align:right}.item .pr b{display:block}}
+
+/* bucket */
+.bucket{background:var(--deep);color:#fff}
+.bucket h2{font-size:clamp(28px,7vw,40px)}
+.bucket .lead{color:#ffd9d3;margin:8px 0 0}
+.meter{height:12px;border-radius:99px;background:rgba(255,255,255,.18);margin:16px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+#cnt{font-weight:700;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px;margin-top:16px}
+.grid label{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.08);border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
+.grid input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold);flex:none}
+.grid b{display:block;font-size:16px}
+.grid small{color:#ffd9d3;font-size:13px}
+.grid label:has(input:checked) b{text-decoration:line-through;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+
+/* tips */
+.tips h2{font-size:clamp(26px,6vw,34px);margin-bottom:14px}
+.tips dl{margin:0;display:grid;gap:14px}
+.tips dt{font-weight:700;font-size:17px}
+.tips dd{margin:2px 0 0;color:var(--soft);font-size:15.5px}
+footer{padding-bottom:40px;color:var(--soft);font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <svg viewBox="0 0 400 210" role="img" aria-label="야시장 위로 줄지어 걸린 붉은 등불">
+      <defs>
+        <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc42e" stop-opacity=".55"/><stop offset="1" stop-color="#ffc42e" stop-opacity="0"/></radialGradient>
+        <linearGradient id="lan" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e3321f"/><stop offset="1" stop-color="#a5180f"/></linearGradient>
+      </defs>
+      <path d="M0 185 L30 185 L30 160 L60 160 L60 172 L95 172 L95 150 L130 150 L130 168 L170 168 L170 140 L205 140 L205 165 L250 165 L250 152 L290 152 L290 170 L330 170 L330 146 L365 146 L365 166 L400 166 L400 210 L0 210Z" fill="#a51f16"/>
+      <path d="M-10 200 Q60 178 130 200 Z" fill="#8f1a14"/><path d="M120 204 Q200 176 280 204 Z" fill="#7a150f"/><path d="M270 200 Q340 178 410 200 Z" fill="#8f1a14"/>
+      <rect x="0" y="200" width="400" height="10" fill="#6d120c"/>
+      <path d="M-5 18 Q100 70 200 40 T405 30" fill="none" stroke="#2b0a07" stroke-width="2"/>
+      <g id="lanterns"></g>
+      <g transform="translate(316 128)">
+        <path d="M-8 -6 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+        <path d="M8 -6 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-30 0 H30 A30 24 0 0 1 -30 0Z" fill="#fff"/>
+        <path d="M-30 0 H30 A30 24 0 0 1 22 14 Q0 6 -22 14 A30 24 0 0 1 -30 0Z" fill="#f3dfd6"/>
+        <rect x="-32" y="-3" width="64" height="5" rx="2.5" fill="#ffc42e"/>
+        <line x1="10" y1="-4" x2="40" y2="-30" stroke="#2b0a07" stroke-width="3" stroke-linecap="round"/>
+        <line x1="16" y1="-2" x2="46" y2="-26" stroke="#2b0a07" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(78 120)">
+        <line x1="6" y1="-34" x2="12" y2="-6" stroke="#2b0a07" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-18 -10 H24 L18 40 H-12Z" fill="#f6dcc0"/>
+        <path d="M-18 -10 H3 L-3 40 H-12Z" fill="#fff" fill-opacity=".35"/>
+        <ellipse cx="3" cy="-10" rx="22" ry="5" fill="#fff"/>
+        <g fill="#2b0a07"><circle cx="-6" cy="33" r="4"/><circle cx="3" cy="35" r="4"/><circle cx="12" cy="33" r="4"/><circle cx="-2" cy="27" r="4"/><circle cx="8" cy="27" r="4"/></g>
+      </g>
+    </svg>
+    <h1>타이중 3박 4일<br>먹방 코스</h1>
+    <p>야시장의 활기부터 버블티의 원조, 오랜 세월 자리를 지켜온 시장 노포, 일월담의 명물 차예단까지. 타이중의 맛과 풍경을 따라 하루하루 알차게 즐기는 여행을 소개합니다.</p>
+    <div class="now" aria-live="off">
+      <div class="wx" id="wx"><span class="lab">타이중 지금 날씨 <span id="wxU"></span></span><b class="big" id="wxT"></b><span id="wxD">날씨를 불러오는 중…</span><span class="sm" id="wxM"></span><button type="button" id="wxR" hidden>다시 시도</button></div>
+      <div class="clk"><span class="lab">대만 시간</span><b class="big" id="twT">--:--</b><span id="twD"></span><span class="sm">한국보다 1시간 느려요</span></div>
+      <div class="clk"><span class="lab">한국 시간</span><b class="big" id="krT">--:--</b><span id="krD"></span><span class="sm">대만보다 1시간 빨라요</span></div>
+    </div>
+    <ul class="facts"><li>3박 4일</li><li>야시장 2곳</li><li>명소 8곳</li><li>일월담 당일치기</li><li>가격은 대만 달러(NT$)</li></ul>
+  </div>
+</header>
+
+<nav aria-label="날짜 이동"><div class="scroll" id="nav"></div></nav>
+
+<main id="days"></main>
+
+<section class="shop band" id="shop">
+  <div class="wrap">
+    <h2>타이중 쇼핑 리스트</h2>
+    <p class="lead">타이중에서 꼭 사 올 만한 기념품과 마트 간식이에요. 수량을 담으면 합계가 계산되고, 담은 내용은 이 기기에 저장돼요.</p>
+    <div class="cart" aria-live="polite"><div><span class="lab">담은 상품</span><b id="cartN">0개</b></div><div><span class="lab">예상 합계</span><b id="cartT">NT$0</b></div><button type="button" id="cartX">비우기</button></div>
+    <ul class="items" id="items"></ul>
+    <p class="note">가격은 2025~2026년 공식 판매처·마트·현지 매체에 올라온 값을 기준으로 잡은 대략치예요. 합계는 각 상품의 기준가로 계산하니, 실제 결제 금액은 매장에서 확인하세요.</p>
+  </div>
+</section>
+
+<section class="bucket band" id="bucket">
+  <div class="wrap">
+    <h2>타이중 먹킷리스트</h2>
+    <p class="lead">먹은 메뉴를 체크해 보세요. 이 기기에만 저장돼요.</p>
+    <div class="meter"><i id="bar"></i></div>
+    <div><span id="cnt">0</span> / <span id="tot">0</span> 완료</div>
+    <div class="grid" id="list"></div>
+  </div>
+</section>
+
+<section class="tips band" id="tips">
+  <div class="wrap">
+    <h2>떠나기 전 체크</h2>
+    <dl>
+      <dt>가격 보는 법</dt>
+      <dd>모든 가격은 대만 달러(NT$)예요. 2025~2026년 현지 매체·블로그·공식 메뉴에 올라온 값을 모은 대략치라 가게마다, 시기마다 다를 수 있어요. 앉아서 먹는 식당(딩왕 훠궈, 친위안춘)은 서비스료 10%가 따로 붙어요. '예전 가격'이라고 적은 메뉴는 최근 자료를 찾지 못해 몇 년 전 값을 적은 것이니 현장 가격을 확인하세요.</dd>
+      <dt>공항 → 타이중</dt>
+      <dd>타오위안 공항에서 공항 MRT로 고속철 타오위안역, 고속철로 타이중역(약 40분)까지 가는 방법이 가장 편해요. 고속철 타이중역에서 시내(타이중 기차역)까지는 대만철도(TRA)로 환승해 약 10분입니다. 타이중 국제공항 직항편이 있다면 시내까지 버스·택시로 바로 이동할 수 있어요.</dd>
+      <dt>숙소 위치</dt>
+      <dd>타이중 기차역 주변이나 이중제·타이중공원 근처가 이 코스와 잘 맞아요. 야시장 위주로 묵고 싶다면 펑자 야시장 근처도 좋습니다.</dd>
+      <dt>교통</dt>
+      <dd>시내는 버스와 택시·우버를 섞어 다니면 됩니다. 교통카드(이지카드 悠遊卡, 아이패스 一卡通)를 하나 만들어 버스·편의점에서 함께 쓰세요. 동하이대학·가오메이 습지처럼 먼 곳은 택시가 시간을 많이 아껴 줍니다.</dd>
+      <dt>현금과 영업시간</dt>
+      <dd>야시장과 시장 노점은 현금만 받는 곳이 많아요. 시장 노포는 재료가 떨어지면 일찍 마감하고, 정기 휴무일도 제각각이니 출발 전 지도 앱에서 영업 여부를 한 번 더 확인하세요.</dd>
+      <dt>가오메이 습지 일몰</dt>
+      <dd>일몰 시각은 계절마다 달라요(겨울 17시 전후, 여름 18시 40분 전후). 바닷바람이 강하니 겉옷을 챙기고, 물때에 따라 습지 산책로 입장이 제한될 수 있어요.</dd>
+    </dl>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">리얼 타이중 · 먹방 3박 4일 코스. 가게 정보, 가격, 운영 시간은 현지 사정에 따라 바뀔 수 있어요. 지도 데이터 © OpenStreetMap 기여자. 날씨 Open-Meteo. 사진은 위키미디어 공용의 자유 라이선스 사진이며, 사진마다 작가와 라이선스를 적었어요.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* 단계: t 시각, k 종류(food·spot·move), n 이름, zh 현지 표기, d 설명, q 지도 검색어, at [위도, 경도],
+   eat 메뉴 [이름, 가격, 비고] — 가격은 대만 달러(NT$), 대략치 */
+const D=[
+ {t:"타이중역 주변 노포와 첫 야시장",s:"도착하자마자 시장 밥 한 끼, 디저트, 그리고 타이중 최대 야시장",steps:[
+  {t:"11:30",k:"move",n:"타이중 기차역 도착",d:"고속철 타이중역에서 대만철도로 환승해 시내로. 짐은 숙소에 먼저 맡겨 두세요."},
+  {t:"12:00",k:"food",n:"제2시장",zh:"第二市場",at:[24.1433,120.6800],q:"台中第二市場",img:"market2",d:"1917년 일본 통치기에 문을 연 육각형 시장. 노점 여러 곳을 돌며 조금씩 나눠 먹는 게 정석이에요.",
+   eat:[["리하이 루러우판(李海魯肉飯)","NT$50~70"],["라오왕 차이터우궈(老王菜頭粿)","NT$30~60","토핑 추가 시"],["산다이 푸저우 건이몐(福州乾意麵)","NT$50"]]},
+  {t:"13:30",k:"spot",n:"타이중공원 호심정",zh:"台中公園 湖心亭",at:[24.1445,120.6845],q:"台中公園 湖心亭",img:"park",d:"1908년 개장한 공원. 호수 위 쌍둥이 지붕 정자는 타이중의 상징이에요. 소화 겸 한 바퀴 산책."},
+  {t:"14:30",k:"food",n:"미야하라 & 제4신용합작사",zh:"宮原眼科 · 第四信用合作社",at:[24.1380,120.6835],q:"宮原眼科",img:"miyahara",d:"옛 안과 건물과 옛 은행 건물을 되살린 디저트 가게. 토핑을 골라 얹는 아이스크림과 펑리수 선물 쇼핑을 한 번에.",
+   eat:[["아이스크림 1스쿱","NT$90"],["아이스크림 2스쿱","NT$150~170","와플콘 +NT$20"]]},
+  {t:"15:30",k:"spot",n:"옛 타이중역 & 뤼쿵 철도",zh:"台中舊站 · 綠空鐵道",at:[24.1372,120.6862],q:"台中舊站",img:"oldstation",d:"1917년 붉은 벽돌 옛 역사와, 폐선된 고가 철로를 걷는 길로 만든 공원. 사진 명소예요."},
+  {t:"17:00",k:"move",n:"숙소 체크인 · 휴식",d:"밤에 많이 먹으려면 이때 꼭 쉬어 두세요. 펑자 야시장까지는 버스·택시로 약 30분."},
+  {t:"18:30",k:"food",n:"펑자 야시장",zh:"逢甲夜市",at:[24.1745,120.6460],q:"逢甲夜市",img:"fengjia",d:"타이중에서 가장 큰 야시장. 대학가라 값싸고 새로운 길거리 음식이 계속 생겨나요. 줄 긴 집을 따라가면 실패가 없습니다.",
+   eat:[["다창바오샤오창(大腸包小腸)","NT$75"],["지파이(雞排)","NT$100"],["취두부(臭豆腐)","NT$50~80"],["치즈 감자","NT$50~70"]]}
+ ]},
+ {t:"버블티 원조집과 바다 위 일몰",s:"시내 건축 명소를 지나 서쪽 해안까지, 저녁은 항구 해산물",steps:[
+  {t:"10:30",k:"food",n:"춘수당 쓰웨이 본점",zh:"春水堂 四維創始店",at:[24.1495,120.6640],q:"春水堂 四維創始店",img:"chunshuitang",d:"버블티(전주나이차)를 처음 만들었다고 알려진 찻집의 1호점. 브런치로 버블티와 국수를 함께.",
+   eat:[["전주나이차(珍珠奶茶)","NT$110 / 190","작은 잔 / 중간 잔"],["궁푸몐(功夫麵)","NT$125"]]},
+  {t:"12:00",k:"spot",n:"국립 타이중 극장",zh:"臺中國家歌劇院",at:[24.1626,120.6403],q:"臺中國家歌劇院",img:"theater",d:"이토 도요가 설계한 동굴 같은 곡면 건물. 로비와 옥상 정원을 무료로 둘러볼 수 있어요(공간별 개방 시간 확인)."},
+  {t:"13:30",k:"move",n:"택시로 동하이대학 이동",d:"약 20~30분."},
+  {t:"14:00",k:"spot",n:"동하이대학 루쓰이 교회",zh:"東海大學 路思義教堂",at:[24.1798,120.6005],q:"東海大學 路思義教堂",img:"luce",d:"곡선 지붕 두 장이 맞닿은 상징적인 교회 건물. 캠퍼스 산책로도 예뻐요."},
+  {t:"15:00",k:"food",n:"동하이 유제품 가게",zh:"東海乳品小棧",at:[24.1823,120.5967],q:"東海乳品小棧",d:"대학 목장 우유로 만든 우유·아이스크림. 캠퍼스 안 간식 명소예요. 현금만 받아요.",
+   eat:[["동하이 우유(작은 병)","약 NT$22","예전 가격"],["우유 아이스크림","약 NT$42","예전 가격"]]},
+  {t:"15:40",k:"move",n:"택시로 가오메이 습지 이동",d:"약 40분. 일몰 1시간 전 도착이 목표."},
+  {t:"16:30",k:"spot",n:"가오메이 습지",zh:"高美濕地",at:[24.3121,120.5497],q:"高美濕地",img:"gaomei",d:"바다 위로 늘어선 풍력 발전기와 나무 산책로. 물이 고인 갯벌에 비치는 일몰이 타이중 최고의 풍경이에요."},
+  {t:"18:30",k:"food",n:"우치 어항",zh:"梧棲漁港",at:[24.2879,120.5150],q:"梧棲漁港",img:"wuqi",d:"습지에서 가까운 항구 수산시장. 시장에서 고른 해산물을 식당에 맡기면 바로 조리해 줘요(代客料理).",
+   eat:[["생선회 한 접시","NT$100~250"],["조리비","요리당 약 NT$100","갑각류는 무게로 계산하기도"],["1인 식비","약 NT$400~650","해산물 + 조리비"]]}
+ ]},
+ {t:"일월담 당일치기와 마라 훠궈",s:"호수 위 배를 타고 차예단·총통어, 돌아와서는 타이중 출신 훠궈",steps:[
+  {t:"07:30",k:"food",n:"타이중식 아침: 볶음국수 + 둥취안 칠리소스",zh:"炒麵 · 東泉辣椒醬",q:"台中 炒麵 早餐",d:"타이중 사람들이 아침에 즐겨 먹는 조합. 숙소 근처 아침 가게에서 볶음국수에 달큰한 둥취안 소스를 듬뿍.",
+   eat:[["볶음국수(炒麵)","약 NT$40"]]},
+  {t:"08:30",k:"move",n:"버스로 일월담 이동",d:"타이중역·고속철 타이중역에서 난터우 버스(南投客運)로 약 1시간 30분~2시간."},
+  {t:"10:30",k:"spot",n:"일월담 유람선 · 쉬안광쓰",zh:"日月潭 · 玄光寺",at:[23.8510,120.9255],q:"玄光寺 日月潭",img:"xuanguang",d:"수이서 선착장에서 배를 타고 호수를 건너요. 쉬안광쓰 선착장에서 내려 호수 전망을 보며 잠시 쉬기."},
+  {t:"11:00",k:"food",n:"아포 차예단",zh:"阿婆茶葉蛋",at:[23.8505,120.9262],q:"阿婆茶葉蛋 日月潭",img:"teaegg",d:"쉬안광쓰 선착장 앞 명물. 홍차와 표고버섯으로 졸인 차예단이에요.",
+   eat:[["차예단(茶葉蛋) 1개","NT$13~15"]]},
+  {t:"12:00",k:"food",n:"이다사오 마을 점심",zh:"伊達邵",at:[23.8516,120.9349],q:"伊達邵老街",img:"itathao",d:"원주민 사오족 마을의 먹자골목. 일월담에서 잡히는 민물생선 '총통어'가 명물이에요.",
+   eat:[["총통어(總統魚)","NT$250~500","크기에 따른 시가"]]},
+  {t:"14:00",k:"spot",n:"샹산 방문자 센터",zh:"向山遊客中心",at:[23.8513,120.8975],q:"向山遊客中心",img:"xiangshan",d:"노출 콘크리트 건물 위로 호수가 펼쳐지는 전망 명소. 호숫가 자전거길과 이어져 있어요."},
+  {t:"16:30",k:"move",n:"버스로 타이중 복귀",d:"퇴근 시간대에는 도착이 늦어질 수 있어요."},
+  {t:"19:00",k:"food",n:"딩왕 마라 훠궈",zh:"鼎王麻辣鍋",at:[24.1510,120.6585],q:"鼎王麻辣鍋 精誠店",d:"타이중에서 시작한 훠궈 체인. 매운 마라탕과 맑은 쏸차이(酸菜) 탕을 반반 주문해 보세요. 고기·채소는 따로 주문해요.",
+   eat:[["탕 기본료(1인)","NT$138","서비스료 10% 별도"],["테이블 최소 주문","NT$650"]]},
+  {t:"21:00",k:"food",n:"이중제 야식(선택)",zh:"一中街",at:[24.1490,120.6850],q:"一中豐仁冰",img:"yizhong",d:"타이중 제1고 앞 학생 거리. 배가 남았다면 70년 넘은 빙수집 펑런빙으로 마무리.",
+   eat:[["펑런빙(豐仁冰)","NT$45"]]}
+ ]},
+ {t:"골목 산책과 기념품 쇼핑",s:"옛 관사 마을과 산책길, 샤오룽바오 점심, 태양병 거리",steps:[
+  {t:"10:00",k:"move",n:"체크아웃 · 짐 맡기기",d:"숙소에 짐을 맡기거나 역 코인로커를 이용하세요."},
+  {t:"10:30",k:"spot",n:"심계신촌 · 차오우다오",zh:"審計新村 · 草悟道",at:[24.1440,120.6620],q:"審計新村",img:"shenji",d:"옛 공무원 관사를 개조한 작은 가게·카페 골목과 그 옆 녹지 산책길. 대부분 가게는 오전 늦게 문을 열어요."},
+  {t:"12:30",k:"food",n:"친위안춘",zh:"沁園春",at:[24.1406,120.6795],q:"沁園春 台中",img:"xiaolongbao",d:"1949년부터 이어 온 강남식 노포. 샤오룽바오와 만두류가 대표 메뉴예요. 수요일 휴무로 알려져 있어요.",
+   eat:[["샤오룽바오(小籠包)","NT$230~275","서비스료 10% 별도"]]},
+  {t:"14:00",k:"food",n:"쯔유루 태양병 거리",zh:"自由路 太陽餅",at:[24.1405,120.6815],q:"自由路 太陽餅",img:"suncake",d:"타이중 대표 기념품 태양병(太陽餅) 가게들이 모인 길. 가게마다 시식해 보고 고르세요.",
+   eat:[["태양병 10개입(태양당 노점)","NT$300~380"]]},
+  {t:"15:30",k:"move",n:"공항으로 이동",d:"고속철로 타오위안 공항 방향, 비행기 출발 3시간 전 도착 목표."}
+ ]}
+];
+/* 사진: 위키미디어 공용. [작가, 라이선스, 라이선스 경로, 파일 이름, 음식 예시 사진이면 1] */
+const PH={"market2": ["Fcuk1203", "CC BY-SA 3.0", "by-sa/3.0", "台中第二市場.jpg"], "park": ["xiquinhosilva", "CC BY 2.0", "by/2.0", "Taichung_Park_Lake_Pavilion_2017-10-29.jpg"], "miyahara": ["Ralff Nestor Nacor", "CC BY-SA 4.0", "by-sa/4.0", "Miyahara,_Taichung,_Aug_2024.jpg"], "oldstation": ["Ralff Nestor Nacor", "CC BY-SA 4.0", "by-sa/4.0", "Taichung_Old_Station_Railway,_Aug_2024.jpg"], "fengjia": ["Chensiyuan", "CC BY-SA 4.0", "by-sa/4.0", "1_fengjia_night_market_2019.jpg"], "chunshuitang": ["ayustety", "CC BY-SA 2.0", "by-sa/2.0", "Bubble_tea_of_Chunshuitang.jpg"], "theater": ["teste", "CC BY 2.0", "by/2.0", "2017-10-29_National_Taichung_Theater.jpg"], "luce": ["xiquinhosilva", "CC BY 2.0", "by/2.0", "Luce_Memorial_Chapel_2017.jpg"], "gaomei": ["周慧珍", "CC BY-SA 4.0", "by-sa/4.0", "台中高美濕地夕陽.jpg"], "wuqi": ["Brian Yang", "CC BY-SA 4.0", "by-sa/4.0", "梧棲漁港.jpg"], "xuanguang": ["Bernard Gagnon", "CC BY-SA 3.0", "by-sa/3.0", "Xuanguang_Temple_01.jpg"], "teaegg": ["Fumikas Sagisavas", "CC0", "../publicdomain/zero/1.0", "Tea_eggs.jpg", 1], "itathao": ["ironypoisoning", "CC BY-SA 2.0", "by-sa/2.0", "View_of_Ita_Thao_from_a_ferry_on_Sun_Moon_Lake_20150719.jpg"], "xiangshan": ["Norton Ip", "CC BY-SA 2.0", "by-sa/2.0", "Xiangshan_Visitor_Center_2012-10-09.jpg"], "yizhong": ["Neillin1202", "CC BY-SA 3.0", "by-sa/3.0", "Taiwan_Taichung_City_Yizhong_Street.JPG"], "shenji": ["Fcuk1203", "CC BY-SA 4.0", "by-sa/4.0", "審計新村文創聚落.jpg"], "xiaolongbao": ["Bodhikun", "CC BY 3.0", "by/3.0", "Xiaolongbao.jpg", 1], "suncake": ["Meguromaguro", "CC BY-SA 4.0", "by-sa/4.0", "Suncake.jpg", 1]};
+const K={food:"먹방",spot:"명소",move:"이동"};
+const COL={food:"#c62a1f",spot:"#1f5fa8"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gmap=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+
+const fig=k=>{const c=PH[k];if(!c)return "";const lic=c[2].startsWith("..")?"https://creativecommons.org/publicdomain/zero/1.0/":"https://creativecommons.org/licenses/"+c[2]+"/";
+ return `<figure><img src="images/${k}.jpg" alt="" loading="lazy" decoding="async" width="900" height="600"><figcaption>${c[4]?"음식 예시 사진 · ":""}사진 ${esc(c[0])} · <a href="${lic}" target="_blank" rel="noopener">${esc(c[1])}</a> · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[3])}" target="_blank" rel="noopener">위키미디어 공용</a></figcaption></figure>`};
+document.getElementById("nav").innerHTML=D.map((d,i)=>`<a href="#day${i+1}">Day ${i+1}</a>`).join("")+`<a href="#shop">쇼핑</a><a href="#bucket">먹킷리스트</a><a href="#tips">여행 팁</a>`;
+
+document.getElementById("days").innerHTML=D.map((d,i)=>{let n=0;return `
+<section class="day band" id="day${i+1}"><div class="wrap">
+ <div class="dhead"><div class="dnum">DAY<b>${i+1}</b></div><div><h2>${esc(d.t)}</h2><p class="dsub">${esc(d.s)}</p></div></div>
+ <div class="cols">
+  <div class="mapbox"><div class="mwrap"><div class="lmap" id="map${i}" role="region" aria-label="Day ${i+1} 동선 지도"></div><div class="leg" id="leg${i}"><span>장소를 누르면 그 구간 동선을 보여 줘요</span></div></div><p class="mnote" id="note${i}">지도 배경을 불러오지 못했어요. 번호 핀과 동선만 표시돼요.</p></div>
+  <ol class="tl">${d.steps.map(s=>{
+   if(s.k==="move")return `<li class="st move"><time>${s.t}</time><div class="body"><span class="kind">${K[s.k]}</span><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p></div></li>`;
+   const num=s.at?++n:0;
+   return `<li class="st ${s.k}${num?" pin":""}"${num?` data-n="${num}" data-day="${i}" data-pin="${num-1}"`:""}><time>${s.t}</time><div class="body"><span class="kind">${K[s.k]}</span><h3>${esc(s.n)}${s.zh?`<small lang="zh-Hant">${esc(s.zh)}</small>`:""}</h3>${s.img?fig(s.img):""}<p>${esc(s.d)}</p>${s.eat?`<ul class="eat">${s.eat.map(([m,p,x])=>`<li><span>${esc(m)}</span><b>${esc(p)}${x?`<small>${esc(x)}</small>`:""}</b></li>`).join("")}</ul>`:""}<div class="links">${num?`<button type="button" class="go">지도에서 보기</button>`:""}<a href="${gmap(s.q)}" target="_blank" rel="noopener">구글 지도 길찾기 ›</a></div></div></li>`;
+  }).join("")}</ol>
+ </div>
+</div></section>`}).join("");
+
+/* 날짜별 지도: Leaflet + OpenStreetMap */
+const maps=[],marks=[];
+if(window.L){
+ D.forEach((d,i)=>{
+  const pts=d.steps.filter(s=>s.at);
+  const m=L.map("map"+i,{scrollWheelZoom:false,tap:true});
+  const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'}).addTo(m);
+  let warned=false;tiles.on("tileerror",()=>{if(!warned){warned=true;document.getElementById("note"+i).classList.add("show")}});
+  L.polyline(pts.map(s=>s.at),{color:"#c62a1f",weight:3,opacity:.55,dashArray:"6 8"}).addTo(m);
+  marks[i]=pts.map((s,j)=>L.marker(s.at,{title:s.n,icon:L.divIcon({className:"pinicon",iconSize:[28,28],iconAnchor:[14,28],popupAnchor:[0,-26],html:`<span style="background:${COL[s.k]}"><i>${j+1}</i></span>`})})
+  .addTo(m).on("click",()=>pick(i,j,true)));
+  m.fitBounds(L.latLngBounds(pts.map(s=>s.at)),{padding:[28,28],paddingTopLeft:[28,64]});
+  maps[i]=m;
+ });
+ const ro=new ResizeObserver(()=>maps.forEach(m=>m.invalidateSize()));
+ document.querySelectorAll(".lmap").forEach(el=>ro.observe(el));
+}else{
+ document.querySelectorAll(".leg").forEach(el=>el.hidden=true);
+ document.querySelectorAll(".mnote").forEach(el=>{el.textContent="지도를 불러오지 못했어요. 각 장소의 구글 지도 링크를 이용하세요.";el.classList.add("show")});
+}
+/* 장소 선택: 지도를 그 장소로 옮기고, 이전 장소에서 오는 구간을 강조 */
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hl=[],cur=[];
+const km=(a,b)=>{const d=L.latLng(a).distanceTo(b)/1000;return d<1?Math.round(d*1000)+"m":d.toFixed(d<10?1:0)+"km"};
+function pick(i,j,fromMap){
+ if(!maps[i])return;
+ const m=maps[i],pts=D[i].steps.filter(s=>s.at),p=pts[j],prev=pts[j-1];
+ cur[i]=j;
+ document.querySelectorAll(`#day${i+1} .st.pin`).forEach(li=>li.classList.toggle("on",+li.dataset.pin===j));
+ marks[i].forEach((mk,k)=>{const el=mk.getElement();if(!el)return;el.classList.toggle("on",k===j);el.classList.toggle("dim",k!==j&&k!==j-1);el.classList.toggle("prev",k===j-1)});
+ if(hl[i])m.removeLayer(hl[i]);
+ hl[i]=prev?L.polyline([prev.at,p.at],{color:"#c62a1f",weight:6,opacity:.95,lineCap:"round"}).addTo(m):null;
+ const anim={animate:!RM,duration:.6};
+ if(prev)m.flyToBounds(L.latLngBounds([prev.at,p.at]),{...anim,padding:[48,48],paddingTopLeft:[48,80],maxZoom:16});
+ else m.flyTo(p.at,16,anim);
+ const leg=document.getElementById("leg"+i);
+ leg.innerHTML=`<span>${prev?`${j}. ${esc(prev.n)} → <b>${j+1}. ${esc(p.n)}</b> · 직선 ${km(prev.at,p.at)}`:`<b>1. ${esc(p.n)}</b> · 오늘의 출발점`}</span><button type="button" data-all="${i}">전체 동선</button>`;
+ if(fromMap){const li=document.querySelector(`#day${i+1} .st.pin[data-pin="${j}"]`);li&&li.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})}
+ else{const r=document.getElementById("map"+i).getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)document.getElementById("map"+i).scrollIntoView({block:"center"})}
+}
+function all(i){
+ const m=maps[i],pts=D[i].steps.filter(s=>s.at);cur[i]=-1;
+ if(hl[i]){m.removeLayer(hl[i]);hl[i]=null}
+ marks[i].forEach(mk=>{const el=mk.getElement();el&&el.classList.remove("on","dim","prev")});
+ document.querySelectorAll(`#day${i+1} .st.pin`).forEach(li=>li.classList.remove("on"));
+ m.flyToBounds(L.latLngBounds(pts.map(s=>s.at)),{animate:!RM,duration:.6,padding:[28,28],paddingTopLeft:[28,64]});
+ document.getElementById("leg"+i).innerHTML="<span>장소를 누르면 그 구간 동선을 보여 줘요</span>";
+}
+document.getElementById("days").addEventListener("click",e=>{
+ if(!maps.length)return;
+ const a=e.target.closest("[data-all]");if(a){all(+a.dataset.all);return}
+ if(e.target.closest("a"))return;
+ const li=e.target.closest(".st.pin");if(!li)return;
+ pick(+li.dataset.day,+li.dataset.pin,false);
+});
+
+/* 먹킷리스트 */
+const B=[
+ ["b1","루러우판","제2시장 · Day 1"],["b2","차이터우궈","제2시장 · Day 1"],["b3","미야하라 아이스크림","Day 1"],
+ ["b4","다창바오샤오창","펑자 야시장 · Day 1"],["b5","지파이","펑자 야시장 · Day 1"],["b6","취두부","펑자 야시장 · Day 1"],
+ ["b7","춘수당 전주나이차","Day 2"],["b8","동하이 우유","Day 2"],["b9","우치 어항 해산물","Day 2"],
+ ["b10","둥취안 소스 볶음국수","Day 3"],["b11","아포 차예단","일월담 · Day 3"],["b12","총통어","일월담 · Day 3"],
+ ["b13","일월담 홍차","Day 3"],["b14","딩왕 마라 훠궈","Day 3"],["b15","펑런빙","이중제 · Day 3"],
+ ["b16","샤오룽바오","친위안춘 · Day 4"],["b17","태양병","쯔유루 · Day 4"]
+];
+const KEY="taichung-food-3n4d";
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const list=document.getElementById("list");
+list.innerHTML=B.map(([id,n,w])=>`<label for="${id}"><input type="checkbox" id="${id}" ${saved[id]?"checked":""}><span><b>${esc(n)}</b><small>${esc(w)}</small></span></label>`).join("");
+const upd=()=>{const c=B.filter(([id])=>document.getElementById(id).checked).length;
+ document.getElementById("cnt").textContent=c;document.getElementById("tot").textContent=B.length;
+ document.getElementById("bar").style.width=(c/B.length*100)+"%"};
+list.addEventListener("change",e=>{saved[e.target.id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(x){}upd()});
+upd();
+
+addEventListener("claude:export",e=>e.detail.setRows("#list",B.map(([id,n,w])=>({"메뉴":n,"장소":w,"먹음":document.getElementById(id).checked?"예":"아니요"}))));
+
+
+/* 대만·한국 시각 (매초 갱신) */
+const fmt=(tz,o)=>new Intl.DateTimeFormat("ko-KR",{timeZone:tz,...o});
+const T={tw:["Asia/Taipei"],kr:["Asia/Seoul"]};
+const tick=()=>{const d=new Date();for(const[k,[tz]]of Object.entries(T)){
+ document.getElementById(k+"T").textContent=fmt(tz,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(d);
+ document.getElementById(k+"D").textContent=fmt(tz,{month:"long",day:"numeric",weekday:"short"}).format(d)}};
+tick();setInterval(tick,1000);
+
+/* 타이중 현재 날씨: Open-Meteo (무료, 키 없음), 15분마다 갱신 */
+const WX={0:"맑음",1:"대체로 맑음",2:"구름 조금",3:"흐림",45:"안개",48:"서리 안개",51:"약한 이슬비",53:"이슬비",55:"강한 이슬비",56:"어는 이슬비",57:"어는 이슬비",61:"약한 비",63:"비",65:"강한 비",66:"어는 비",67:"어는 비",71:"약한 눈",73:"눈",75:"강한 눈",77:"싸락눈",80:"약한 소나기",81:"소나기",82:"강한 소나기",85:"눈 소나기",86:"강한 눈 소나기",95:"뇌우",96:"우박 동반 뇌우",99:"우박 동반 뇌우"};
+const WXURL="https://api.open-meteo.com/v1/forecast?latitude=24.1477&longitude=120.6736&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1";
+const $=id=>document.getElementById(id);
+let wxTry=0,wxTimer=0,wxBusy=false;
+const loadWx=async()=>{if(wxBusy)return;wxBusy=true;clearTimeout(wxTimer);try{
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+ const r=await fetch(WXURL,{cache:"no-store",signal:ctl.signal});clearTimeout(to);if(!r.ok)throw new Error(r.status);
+ const j=await r.json(),c=j.current,dl=j.daily,R=v=>Math.round(Number(v));
+ $("wxT").textContent=R(c.temperature_2m)+"°C";
+ $("wxD").textContent=(WX[c.weather_code]||"날씨 정보")+" · 체감 "+R(c.apparent_temperature)+"° · 습도 "+R(c.relative_humidity_2m)+"%";
+ $("wxM").textContent="오늘 최고 "+R(dl.temperature_2m_max[0])+"° / 최저 "+R(dl.temperature_2m_min[0])+"° · 강수 확률 "+R(dl.precipitation_probability_max[0])+"%";
+ $("wxU").textContent="· 한국 시각 "+fmt("Asia/Seoul",{hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date())+" 갱신";
+ $("wxR").hidden=true;wxTry=0;wxTimer=setTimeout(loadWx,15*60*1000);
+}catch(e){
+ wxTry++;
+ if(!$("wxT").textContent){$("wxD").textContent="지금은 날씨를 불러올 수 없어요.";$("wxM").textContent="자동으로 다시 시도하고 있어요.";$("wxR").hidden=false}
+ wxTimer=setTimeout(loadWx,Math.min(60000,5000*2**(wxTry-1)));
+}finally{wxBusy=false}};
+$("wxR").addEventListener("click",()=>{$("wxD").textContent="날씨를 불러오는 중…";$("wxM").textContent="";wxTry=0;loadWx()});
+loadWx();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
+
+/* 쇼핑 리스트: [id, 이름, 현지 표기, 설명, 기준가(NT$), 가격 표시, 단위, 판매처, 지도 검색어] */
+const S=[
+ ["s1","태양병","太陽餅","타이중을 대표하는 과자. 얇은 겹 반죽 속에 맥아당 소가 들어 있어요.",320,"NT$300~380","10개입","쯔유루 태양병 거리(太陽堂老店 등) · Day 4","太陽堂老店 自由路"],
+ ["s2","레몬 케이크","一福堂 檸檬餅","레몬 향 스펀지에 레몬 초콜릿을 입힌 타이중 노포 과자.",400,"NT$400~420","12개입 · 6개입 NT$220","이푸탕(一福堂) 쯔유루점 · Day 4","一福堂 自由路"],
+ ["s3","펑리수","日出 土鳳梨酥","새콤한 토종 파인애플로 만든 소. 미야하라 매장에서 바로 살 수 있어요.",550,"NT$550~600","12~15개입","미야하라(宮原眼科)·제4신용합작사 · Day 1","宮原眼科"],
+ ["s4","쑹쯔수","俊美 松子酥","잣을 듬뿍 넣은 바삭한 과자. 타이중 사람들이 손꼽는 선물이에요.",405,"NT$405","9개입 · 15개입 NT$675","쥔메이(俊美) 창업점, 난툰구 다진가 301호 · 코스 밖이라 택시 이동","俊美食品 大進街301號"],
+ ["s5","일월담 홍차","日月潭 紅玉紅茶","대만 품종 '홍옥(台茶18號)' 홍차. 계피·박하 향이 나요.",390,"NT$390","캔 1개","일월담 이다사오 상점가 · Day 3","日月潭紅玉"],
+ ["s6","둥취안 칠리소스","東泉辣椒醬","타이중식 볶음국수에 뿌리는 달큰한 소스. 집에서 그 맛을 그대로.",69,"NT$50~85","420ml 1병","마트(PX마트 全聯·까르푸 家樂福)","全聯福利中心 台中"],
+ ["s7","웨이리 짜장면","維力炸醬麵","대만 사람들이 즐겨 먹는 봉지 짜장 라면.",80,"NT$72~85","5개입 1봉","마트(PX마트 全聯)","全聯福利中心 台中"],
+ ["s8","타이완 맥주 골드","台灣啤酒 金牌","대만 대표 라거. 야시장 음식과 잘 맞아요.",35,"NT$35","330ml 캔 1개 · 마트 24캔 NT$600~650","편의점·마트","全聯福利中心 台中"]
+];
+const CK="taichung-shop-3n4d";
+let cart={};try{cart=JSON.parse(localStorage.getItem(CK))||{}}catch(e){}
+const nt=n=>"NT$"+n.toLocaleString("ko-KR");
+document.getElementById("items").innerHTML=S.map(([id,n,zh,d,pr,pt,u,w,q])=>`<li class="item" id="it-${id}"><div><h3>${esc(n)}<small lang="zh-Hant">${esc(zh)}</small></h3><p>${esc(d)}</p></div><div class="pr"><b>${esc(pt)}</b><small>${esc(u)}</small></div><div class="where">살 수 있는 곳: ${esc(w)} · <a href="${gmap(q)}" target="_blank" rel="noopener">지도 ›</a></div><div class="qty"><span class="sub" id="sub-${id}"></span><button type="button" data-q="${id}" data-d="-1" aria-label="${esc(n)} 빼기">−</button><output id="q-${id}">0</output><button type="button" data-q="${id}" data-d="1" aria-label="${esc(n)} 담기">+</button></div></li>`).join("");
+const drawCart=()=>{let n=0,t=0;
+ S.forEach(([id,nm,,,pr])=>{const q=cart[id]|0;n+=q;t+=q*pr;
+  document.getElementById("q-"+id).textContent=q;
+  document.getElementById("sub-"+id).textContent=q?`소계 ${nt(q*pr)}`:"";
+  document.getElementById("it-"+id).classList.toggle("in",q>0);
+  document.querySelector(`[data-q="${id}"][data-d="-1"]`).disabled=!q});
+ document.getElementById("cartN").textContent=n+"개";document.getElementById("cartT").textContent=nt(t);
+ document.getElementById("cartX").disabled=!n;
+ try{localStorage.setItem(CK,JSON.stringify(cart))}catch(e){}};
+document.getElementById("items").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;
+ const id=b.dataset.q;cart[id]=Math.max(0,Math.min(99,(cart[id]|0)+(+b.dataset.d)));if(!cart[id])delete cart[id];drawCart()});
+document.getElementById("cartX").addEventListener("click",()=>{cart={};drawCart()});
+drawCart();
+addEventListener("claude:export",e=>e.detail.setRows("#items",S.map(([id,n,zh,d,pr,pt,u,w])=>({"상품":n+" "+zh,"가격":pt,"단위":u,"살 수 있는 곳":w,"담은 수량":String(cart[id]|0)}))));
+/* 등불 */
+const g=document.getElementById("lanterns"),lp=[[30,32],[95,52],[160,50],[230,36],[300,30],[365,30]];
+g.innerHTML=lp.map(([x,y],i)=>{const s=i%2?0.85:1,yy=y+10*s;return `<g transform="translate(${x} ${yy}) scale(${s})">
+ <circle r="38" fill="url(#glow)" cy="26"/>
+ <line y1="-10" y2="0" stroke="#2b0a07" stroke-width="2"/>
+ <rect x="-10" y="0" width="20" height="6" rx="1" fill="#ffc42e"/>
+ <ellipse cy="26" rx="22" ry="21" fill="url(#lan)"/>
+ <path d="M-8 7 Q-14 26 -8 45 M8 7 Q14 26 8 45 M0 5 V47" stroke="#8f1a14" stroke-width="1.5" fill="none" opacity=".6"/>
+ <ellipse cx="-8" cy="18" rx="4" ry="8" fill="#fff" opacity=".25"/>
+ <rect x="-10" y="45" width="20" height="6" rx="1" fill="#ffc42e"/>
+ <path d="M-3 51 L-4 66 M0 51 V68 M3 51 L4 66" stroke="#ffc42e" stroke-width="2"/></g>`}).join("");
+
+/* 현재 날짜 강조 */
+const links=[...document.querySelectorAll("nav a")];
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}}),{rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll("main section, #shop, #bucket, #tips").forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
